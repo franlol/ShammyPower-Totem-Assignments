@@ -1,9 +1,9 @@
 -------------------------------------------------------------------------------
 -- ShamyPower - The list: every totem of an element a shaman knows, beside
--- the button it opens from. A click assigns it; the first place is none.
+-- the button it opens from. A click picks it; the first place can be none.
 --
 -- One list for the bar and the window, open for one button at a time. It
--- only assigns, so it is a plain frame and works in combat too. It closes on
+-- casts nothing, so it is a plain frame and works in combat too. It closes on
 -- a pick, on a click outside and, opened by hovering, when the mouse leaves.
 -------------------------------------------------------------------------------
 
@@ -25,7 +25,7 @@ local SIDES = {
 
 local list
 local items = {}
-local open   -- { owner, guid, element, side, size, gap, line, offset, hover } while it shows
+local open   -- { owner, guid, element, side, size, gap, line, offset, hover, none, pick }
 
 function ns.CloseList()
     if open then
@@ -61,7 +61,7 @@ local function CreateItem(i)
         local o = open
         GameTooltip:Hide()
         ns.CloseList()
-        ns.Assign(o.guid, o.element, b.spellID)
+        o.pick(b.spellID)
     end)
     b:SetScript("OnEnter", function()
         ns.SetTotemTooltip(b, open.guid, open.element, b.spellID)
@@ -104,9 +104,11 @@ function ns.RefreshList()
     local known = ns.GetState(open.guid).known[open.element]
     local assigned = ns.Assigned(open.guid, open.element)
     local side, size, step = SIDES[open.side], open.size, open.size + open.gap
-    for i = 1, #known + 1 do
+    local first = open.none() and 0 or 1
+    local count = #known + 1 - first
+    for i = 1, count do
         local b = items[i] or CreateItem(i)
-        b.spellID = known[i - 1]
+        b.spellID = known[i - 1 + first]
         b:SetSize(size, size)
         ns.StyleIcon(b.parts, size)
         UI.SetShapeMask(b.light, UI.Rounded(ns.P.bar.corners))
@@ -121,9 +123,8 @@ function ns.RefreshList()
             y + (side.start:find("TOP") and -PAD or PAD))
         b:Show()
     end
-    for i = #known + 2, #items do items[i]:Hide() end
+    for i = count + 1, #items do items[i]:Hide() end
 
-    local count = #known + 1
     local long = math.min(count, open.line) * step - open.gap + 2 * PAD
     local wide = math.ceil(count / open.line) * step - open.gap + 2 * PAD
     if side.line[1] == 0 then list:SetSize(wide, long) else list:SetSize(long, wide) end
@@ -132,7 +133,8 @@ function ns.RefreshList()
 end
 
 -- opts: owner, guid, element, side, size, gap, line (icons per line),
--- offset (from the owner), hover (closes when the mouse leaves)
+-- offset (from the owner), hover (closes when the mouse leaves), none()
+-- (whether no totem is a choice), pick(spellID or nil)
 function ns.OpenList(opts)
     if not ns.CanAssign(opts.guid) then return end
     if not list then CreateList() end

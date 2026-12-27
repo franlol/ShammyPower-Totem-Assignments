@@ -1,12 +1,14 @@
 -------------------------------------------------------------------------------
--- ShamyPower - The bar: the player's assigned totems, one button per element
+-- ShamyPower - The bar: the player's totems, one button per element
 --
--- Left click or its key casts. The wheel or the list changes the totem. The
--- border says how the element is: the assigned totem placed, another one
--- placed, none placed, or no totem assigned.
+-- A button has the assigned totem until the player chooses another one there,
+-- with the wheel or the list. That changes only the button: the assigned
+-- totem then shows small in its corner. Left click or its key casts.
+-- The border compares what is placed with the assigned totem (with the
+-- chosen one when nothing is assigned).
 -- The buttons are secure: what they cast, their size, place and keys change
 -- out of combat only. What changes in combat is applied after it; until then
--- a small icon in the corner shows the totem to come.
+-- a small icon in the other corner shows the totem to come.
 -------------------------------------------------------------------------------
 
 local _, ns = ...
@@ -42,10 +44,11 @@ end
 local function PaintState(b)
     local db, p = ns.P.bar, b.parts
     local placed = ns.PlacedTotem(b.element)
+    local wanted = ns.Assigned(ns.myGUID, b.element) or b.spellID
     local color
-    if not b.spellID then color = db.unassigned
+    if not wanted then color = db.unassigned
     elseif not placed then color = db.missing
-    elseif IsTotem(placed, b.spellID) then color = db.placed
+    elseif IsTotem(placed, wanted) then color = db.placed
     else color = db.other end
     p.border:SetVertexColor(ns.RGBA(color))
     p.icon:SetDesaturated(db.greyMissing and color ~= db.placed)
@@ -68,13 +71,17 @@ local function PaintAlpha()
     bar:SetAlpha((inCombat and ns.P.bar.alphaIn or ns.P.bar.alphaOut) / 100)
 end
 
--- The totem a button gets after combat, in its corner
-local function PaintNext(b)
-    local assigned = ns.Assigned(ns.myGUID, b.element)
-    local waits = assigned ~= b.spellID
+-- The corners: the totem the button gets after combat, and the assigned one
+-- while it has another
+local function PaintCorners(b)
+    local chosen, assigned = ns.Chosen(b.element), ns.Assigned(ns.myGUID, b.element)
+    local waits = chosen ~= b.spellID
     b.next:SetShown(waits)
-    b.next:SetTexture(waits and (assigned and C_Spell.GetSpellTexture(assigned)
+    b.next:SetTexture(waits and (chosen and C_Spell.GetSpellTexture(chosen)
         or "Interface\\RaidFrame\\ReadyCheck-NotReady") or nil)
+    local differs = assigned ~= nil and assigned ~= chosen
+    b.assigned:SetShown(differs)
+    b.assigned:SetTexture(differs and C_Spell.GetSpellTexture(assigned) or nil)
 end
 
 -------------------------------------------------------------------------------
@@ -88,7 +95,9 @@ local function ListFor(b)
     local db = ns.P.list
     return { owner = b, guid = ns.myGUID, element = b.element, side = Side(),
         size = db.size, gap = db.gap, line = db.line, hover = db.open == "hover",
-        offset = db.open == "arrow" and ARROW or 0 }
+        offset = db.open == "arrow" and ARROW or 0,
+        none = function() return not ns.Assigned(ns.myGUID, b.element) end,
+        pick = function(spellID) ns.Choose(b.element, spellID) end }
 end
 
 local function MayOpen() return ns.P.list.combat or not inCombat end
@@ -129,7 +138,11 @@ end
 -------------------------------------------------------------------------------
 local function ShowTooltip(b)
     if not ns.P.bar.tooltip then return end
-    ns.SetTotemTooltip(b, ns.myGUID, b.element, ns.Assigned(ns.myGUID, b.element))
+    local chosen, assigned = ns.Chosen(b.element), ns.Assigned(ns.myGUID, b.element)
+    ns.SetTotemTooltip(b, ns.myGUID, b.element, chosen)
+    if assigned and assigned ~= chosen then
+        GameTooltip:AddLine(L["Assigned: %s"]:format(C_Spell.GetSpellName(assigned)), 1, 0.8, 0.1)
+    end
     GameTooltip:Show()
 end
 
@@ -141,6 +154,9 @@ local function CreateButton(e)
     b.next = b.parts.front:CreateTexture(nil, "OVERLAY")
     b.next:SetPoint("BOTTOMLEFT", 2, 2)
     b.next:Hide()
+    b.assigned = b.parts.front:CreateTexture(nil, "OVERLAY")
+    b.assigned:SetPoint("BOTTOMRIGHT", -2, 2)
+    b.assigned:Hide()
 
     b:RegisterForClicks("AnyDown", "AnyUp")
     b:SetAttribute("type1", "spell")
@@ -151,7 +167,7 @@ local function CreateButton(e)
     end)
     b:EnableMouseWheel(true)
     b:SetScript("OnMouseWheel", function(_, delta)
-        ns.Cycle(ns.myGUID, e, -delta)
+        ns.CycleChoice(e, -delta)
         ShowTooltip(b)
     end)
     b:SetScript("OnEnter", function()
@@ -198,7 +214,8 @@ local function StyleButton(b)
     b.key:SetPoint(k.point, k.x, k.y)
     b.key:SetText(k.show and db.keys[b.element] and ShortKey(db.keys[b.element]) or "")
 
-    b.next:SetSize(db.size * 0.45, db.size * 0.45)
+    b.next:SetSize(db.size * 0.4, db.size * 0.4)
+    b.assigned:SetSize(db.size * 0.4, db.size * 0.4)
 end
 
 -------------------------------------------------------------------------------
@@ -239,7 +256,10 @@ function ns.UpdateBar()
     if not bar then return end
     if InCombatLockdown() then
         stale = true
-        for _, b in pairs(buttons) do PaintNext(b) end
+        for _, b in pairs(buttons) do
+            PaintCorners(b)
+            PaintState(b)
+        end
         return
     end
     stale = false
@@ -255,7 +275,7 @@ function ns.UpdateBar()
     for _, b in pairs(buttons) do b:Hide() end
     for i, e in ipairs(ShownElements()) do
         local b = buttons[e]
-        b.spellID = ns.Assigned(ns.myGUID, e)
+        b.spellID = ns.Chosen(e)
         b:SetAttribute("spell", b.spellID)
         if db.keys[e] then SetOverrideBindingClick(bar, false, db.keys[e], b:GetName(), "LeftButton") end
         local offset = (i - 1) * (db.size + db.gap)
@@ -264,7 +284,7 @@ function ns.UpdateBar()
         b:SetShown(b.spellID ~= nil or db.empty or ns.WindowShown())
         StyleButton(b)
         ns.SetIcon(b.parts, b.spellID)
-        PaintNext(b)
+        PaintCorners(b)
         PaintState(b)
     end
 end

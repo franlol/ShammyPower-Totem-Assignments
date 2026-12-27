@@ -8,7 +8,8 @@ element, and drops their own from a small bar.
   them and right click leaves none.
 - The group leader and assistants assign anyone; a shaman always assigns
   their own totems, and can let everyone do it.
-- The bar casts your assigned totems, by click or key. The border says if the
+- The bar has your assigned totems and casts them by click or key. Choosing
+  another one there changes only your button, never the assignment. The border says if the
   totem is placed, another one is, or none is. The time left shows on the icon.
 - The same list opens from the bar: with an arrow, on mouse over or with right
   click.

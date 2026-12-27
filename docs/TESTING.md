@@ -10,6 +10,10 @@
 - [ ] Left click casts the totem: the border turns green, the time runs.
 - [ ] Another totem of that element: yellow. No totem: red.
 - [ ] The same in combat. No "action blocked" message.
+- [ ] With a totem assigned in `/shamy`, pick another on the bar: the table
+      keeps the assignment, the assigned one shows in the button's right
+      corner, and placing yours gives a yellow border.
+- [ ] Picking the assigned one again, or a new assignment, clears the corner.
 - [ ] A pick in combat shows in the button's corner and applies after it.
 - [ ] A key set on the Keys page casts, and shows on the button.
 - [ ] `/reload` keeps assignments and settings. Language switch works.

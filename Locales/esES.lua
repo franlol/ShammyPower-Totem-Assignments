@@ -20,6 +20,7 @@ ns.translations.esES = {
     -- Assignments
     ["no addon"] = "sin el addon",
     ["No shamans in your group."] = "No hay chamanes en tu grupo.",
+    ["Assigned: %s"] = "Asignado: %s",
     ["Same totem in this group: %s"] = "Mismo tótem en este grupo: %s",
     ["Choose a totem"] = "Elegir un tótem",
     ["Right click"] = "Clic derecho",
@@ -148,7 +149,7 @@ ns.translations.esES = {
     ["How times over a minute are written."] = "Cómo se escriben los tiempos de más de un minuto.",
     ["Key"] = "Tecla",
     ["The key that casts the totem, set on the Keys page."] = "La tecla que lanza el tótem, elegida en la página Teclas.",
-    ["Casts the totem assigned to this element. It replaces what the key does in the game."] = "Lanza el tótem asignado a este elemento. Sustituye a lo que hace esa tecla en el juego.",
+    ["Casts the totem on this element's button. It replaces what the key does in the game."] = "Lanza el tótem del botón de este elemento. Sustituye a lo que hace esa tecla en el juego.",
 
     -- Self-check
     ["Self-check"] = "Comprobación",

@@ -56,7 +56,9 @@ local function CreateCell(row, e)
         end
         GameTooltip:Hide()
         ns.ToggleList({ owner = c, guid = row.guid, element = e, side = "DOWN",
-            size = CELL, gap = 2, line = 12, offset = 2 })
+            size = CELL, gap = 2, line = 12, offset = 2,
+            none = function() return true end,
+            pick = function(spellID) ns.Assign(row.guid, e, spellID) end })
     end)
     c:EnableMouseWheel(true)
     c:SetScript("OnMouseWheel", function(_, delta)
@@ -390,7 +392,7 @@ local function BuildKeys(container)
             end
             keys[e] = key
             ns.UpdateBar()
-        end, { tip = L["Casts the totem assigned to this element. It replaces what the key does in the game."] }))
+        end, { tip = L["Casts the totem on this element's button. It replaces what the key does in the game."] }))
     end
     page:Layout()
 end

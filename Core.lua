@@ -4,7 +4,8 @@
 -- ShamyPowerDB = {
 --     language = "enUS" | "esES",
 --     icon     = LibDBIcon's saved state,
---     chars    = { [guid] = { assigned = { [element] = spellID }, free = bool } },
+--     chars    = { [guid] = { assigned = { [element] = spellID },
+--                            choice = { [element] = spellID }, free = bool } },
 --     profiles, profileOf = LibFlatyUI's profile store: how the bar looks
 -- }
 -- ns.P is the profile in use: { bar = {...}, list = {...} }, see ns.defaults.
