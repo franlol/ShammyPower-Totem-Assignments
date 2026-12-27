@@ -4,9 +4,10 @@
 -- ShamyPowerDB = {
 --     language = "enUS" | "esES",
 --     icon     = LibDBIcon's saved state,
---     bar      = { x, y, size, alone },
 --     chars    = { [guid] = { assigned = { [element] = spellID }, free = bool } },
+--     profiles, profileOf = LibFlatyUI's profile store: how the bar looks
 -- }
+-- ns.P is the profile in use: { bar = {...}, list = {...} }, see ns.defaults.
 -------------------------------------------------------------------------------
 
 local ADDON, ns = ...
@@ -21,10 +22,44 @@ function ns.Print(msg)
     print("|cff4099ffShamyPower|r: " .. msg)
 end
 
+local ACCOUNT = { icon = {}, chars = {} }
+
+-- Colors are { r, g, b, a }
 ns.defaults = {
-    icon = {},
-    chars = {},
-    bar = { x = 0, y = -180, size = 36, alone = true },   -- offset from the screen center
+    bar = {
+        x = 0, y = -180,                     -- offset from the screen center
+        vertical = false,
+        order = { 2, 1, 3, 4 },              -- elements, in the order shown
+        elements = { true, true, true, true },
+        empty = true,                        -- buttons with no totem assigned
+        size = 36, gap = 4,
+        showIn = { raid = true, party = true, alone = true },
+        combat = "always",                   -- "always", "in" or "out" (of combat)
+        hideMounted = false, hideVehicle = true,
+        alphaIn = 100, alphaOut = 100,       -- %, in and out of combat
+        tooltip = true,
+
+        corners = 0, zoom = 8, border = 2,
+        background = { r = 0.05, g = 0.05, b = 0.07, a = 0.8 },
+        placed = { r = 0.2, g = 0.9, b = 0.3, a = 1 },
+        other = { r = 1, g = 0.8, b = 0.1, a = 1 },
+        missing = { r = 0.9, g = 0.2, b = 0.2, a = 1 },
+        unassigned = { r = 0.3, g = 0.3, b = 0.35, a = 1 },
+        greyMissing = false,
+        sweep = true, sweepAlpha = 60, sweepFills = true,
+
+        time = { show = true, font = "", outline = "OUTLINE", size = 14, clock = false,
+            point = "CENTER", x = 0, y = 0, color = { r = 1, g = 1, b = 1, a = 1 } },
+        key = { show = true, font = "", outline = "OUTLINE", size = 10,
+            point = "TOPRIGHT", x = -2, y = -2, color = { r = 0.8, g = 0.8, b = 0.8, a = 1 } },
+        keys = {},                           -- [element] = key
+    },
+    list = {
+        open = "arrow",                      -- "arrow", "hover" or "right" (click)
+        combat = true,
+        sideH = "UP", sideV = "RIGHT",       -- where it opens, by the bar's direction
+        size = 32, gap = 2, line = 12,
+    },
 }
 
 local function Fill(t, def)
@@ -63,19 +98,25 @@ ns.On("ADDON_LOADED", function(_, name)
     if name ~= ADDON then return end
     ShamyPowerDB = ShamyPowerDB or {}
     ns.db = ShamyPowerDB
-    Fill(ns.db, ns.defaults)
+    Fill(ns.db, ACCOUNT)
     ns.SetLanguage(ns.db.language or "enUS")
 end)
 
 ns.On("PLAYER_LOGIN", function()
     ns.myGUID = UnitGUID("player")
     ns.isShaman = select(2, UnitClass("player")) == "SHAMAN"
+    ns.profiles = LibStub("LibFlatyUI-1.0").Profiles(ns.db, {
+        complete = function(p) Fill(p, ns.defaults) end,
+        loaded = function(p) ns.P = p end,
+        apply = function() ns.UpdateBar() end,
+    })
     for _, fn in ipairs(starts) do fn() end
 end)
 
 -- Shows the current state everywhere
 function ns.Refresh()
     ns.UpdateBar()
+    ns.RefreshList()
     ns.RefreshWindow()
 end
 

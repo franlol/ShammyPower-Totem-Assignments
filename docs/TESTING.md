@@ -4,19 +4,30 @@
 
 - [ ] No error at login. `/shamy check`: messages registered, and the number
       of totems known per element is right.
-- [ ] The wheel over a bar button goes through your totems of that element.
+- [ ] Mouse over a bar button: the arrow shows. Click it: every totem of the
+      element is in the list. A pick goes on the button and closes the list.
+- [ ] The list with Mouse over and with Right click; toward each side.
 - [ ] Left click casts the totem: the border turns green, the time runs.
 - [ ] Another totem of that element: yellow. No totem: red.
 - [ ] The same in combat. No "action blocked" message.
-- [ ] Right click opens the window. Size, Move, Reset and Show when alone work.
-- [ ] `/reload` keeps the assignments. Language switch works.
+- [ ] A pick in combat shows in the button's corner and applies after it.
+- [ ] A key set on the Keys page casts, and shows on the button.
+- [ ] `/reload` keeps assignments and settings. Language switch works.
+
+## Settings
+
+- [ ] Elements: untick, drag to reorder. Vertical. Size, spacing, Move, Reset.
+- [ ] When it shows: with the window closed, each choice hides the bar.
+- [ ] Corners cut the icon, the border and the sweep alike.
+- [ ] Texts: font, size, color, position, 4 m / 3:45.
+- [ ] A new profile starts with the defaults; export and import.
 
 ## With another shaman with the addon
 
 - [ ] Each sees the other's row and totems within a few seconds.
-- [ ] The leader changes a totem of the other: it changes on their bar.
+- [ ] The leader picks a totem for the other: it changes on their bar.
+- [ ] A totem the other shaman of the subgroup has is yellow in the list.
 - [ ] Without lead, only with "Anyone can assign them" on.
-- [ ] A change while the other is in combat reaches their bar after it.
 - [ ] A shaman without the addon shows as "no addon".
 - [ ] A non-shaman leader can assign, and has no bar.
 - [ ] Raid boss: the borders and times keep working.

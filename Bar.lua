@@ -1,25 +1,25 @@
 -------------------------------------------------------------------------------
 -- ShamyPower - The bar: the player's assigned totems, one button per element
 --
--- Left click casts. Right click opens the window. The wheel changes the
--- totem, out of combat. The border says how the element is:
---   green   the assigned totem is placed
---   yellow  another totem is
---   red     none is
--- The buttons are secure: what they cast, their size and their place change
--- out of combat only, and what changed in combat is applied after it.
+-- Left click or its key casts. The wheel or the list changes the totem. The
+-- border says how the element is: the assigned totem placed, another one
+-- placed, none placed, or no totem assigned.
+-- The buttons are secure: what they cast, their size, place and keys change
+-- out of combat only. What changes in combat is applied after it; until then
+-- a small icon in the corner shows the totem to come.
 -------------------------------------------------------------------------------
 
 local _, ns = ...
 local L = ns.L
+local UI = ns.UI
 
-local GAP = 4
-local GREEN, YELLOW, RED = { 0.2, 0.9, 0.3, 1 }, { 1, 0.8, 0.1, 1 }, { 0.9, 0.2, 0.2, 1 }
-local EMPTY = { 0.3, 0.3, 0.35, 1 }
+local ARROW = 14   -- thickness of the arrow that opens the list
+local SAMPLE_DURATION, SAMPLE_PASSED = 300, 75
 
-local bar
+local bar, timeFont
 local buttons = {}   -- [element] = button
 local stale = false
+local inCombat = false
 
 -------------------------------------------------------------------------------
 -- What is placed
@@ -33,109 +33,260 @@ function ns.PlacedTotem(e)
     return text
 end
 
+-- A placed totem's name is followed by its rank
+local function IsTotem(placed, spellID)
+    local name = C_Spell.GetSpellName(spellID)
+    return placed == name or placed:sub(1, #name + 1) == name .. " "
+end
+
 local function PaintState(b)
+    local db, p = ns.P.bar, b.parts
     local placed = ns.PlacedTotem(b.element)
-    local color = EMPTY
-    if b.spellID then
-        local name = C_Spell.GetSpellName(b.spellID)
-        -- a placed totem's name is followed by its rank
-        if not placed then color = RED
-        elseif placed == name or placed:sub(1, #name + 1) == name .. " " then color = GREEN
-        else color = YELLOW end
-    end
-    b:SetBackdropBorderColor(unpack(color))
+    local color
+    if not b.spellID then color = db.unassigned
+    elseif not placed then color = db.missing
+    elseif IsTotem(placed, b.spellID) then color = db.placed
+    else color = db.other end
+    p.border:SetVertexColor(ns.RGBA(color))
+    p.icon:SetDesaturated(db.greyMissing and color ~= db.placed)
+
     local duration = placed and GetTotemDuration(b.element)
-    if duration then b.cooldown:SetCooldownFromDurationObject(duration) else b.cooldown:Clear() end
+    if duration then
+        p.cooldown:SetCooldownFromDurationObject(duration)
+    elseif ns.StylingBar() and not inCombat and b.spellID then
+        p.cooldown:SetCooldown(GetTime() - SAMPLE_PASSED, SAMPLE_DURATION)   -- something to style
+    else
+        p.cooldown:Clear()
+    end
+end
+
+local function PaintAll()
+    for _, b in pairs(buttons) do PaintState(b) end
+end
+
+local function PaintAlpha()
+    bar:SetAlpha((inCombat and ns.P.bar.alphaIn or ns.P.bar.alphaOut) / 100)
+end
+
+-- The totem a button gets after combat, in its corner
+local function PaintNext(b)
+    local assigned = ns.Assigned(ns.myGUID, b.element)
+    local waits = assigned ~= b.spellID
+    b.next:SetShown(waits)
+    b.next:SetTexture(waits and (assigned and C_Spell.GetSpellTexture(assigned)
+        or "Interface\\RaidFrame\\ReadyCheck-NotReady") or nil)
+end
+
+-------------------------------------------------------------------------------
+-- The list, and the arrow that opens it
+-------------------------------------------------------------------------------
+local function Side()
+    return ns.P.bar.vertical and ns.P.list.sideV or ns.P.list.sideH
+end
+
+local function ListFor(b)
+    local db = ns.P.list
+    return { owner = b, guid = ns.myGUID, element = b.element, side = Side(),
+        size = db.size, gap = db.gap, line = db.line, hover = db.open == "hover",
+        offset = db.open == "arrow" and ARROW or 0 }
+end
+
+local function MayOpen() return ns.P.list.combat or not inCombat end
+
+local arrows = {}   -- [side] = button
+local arrow         -- the one that shows
+
+local ARROW_PLACE = {
+    UP = { "BOTTOM", "TOP" }, DOWN = { "TOP", "BOTTOM" },
+    LEFT = { "RIGHT", "LEFT" }, RIGHT = { "LEFT", "RIGHT" },
+}
+
+local function CreateArrow(side)
+    local a = UI.IconButton(UIParent, side:lower(), ARROW, function(self) ns.ToggleList(ListFor(self.owner)) end)
+    a:SetFrameStrata("HIGH")
+    a:SetClampedToScreen(true)
+    a:SetScript("OnUpdate", function(self)
+        if self:IsMouseOver() or self.owner:IsMouseOver() or ns.ListOwner() == self.owner then return end
+        self:Hide()
+    end)
+    arrows[side] = a
+    return a
+end
+
+local function ShowArrow(b)
+    local side = Side()
+    if arrow then arrow:Hide() end
+    arrow = arrows[side] or CreateArrow(side)
+    arrow.owner = b
+    if ns.P.bar.vertical then arrow:SetSize(ARROW, b:GetHeight()) else arrow:SetSize(b:GetWidth(), ARROW) end
+    arrow:ClearAllPoints()
+    arrow:SetPoint(ARROW_PLACE[side][1], b, ARROW_PLACE[side][2])
+    arrow:Show()
 end
 
 -------------------------------------------------------------------------------
 -- Buttons
 -------------------------------------------------------------------------------
--- The tooltip of an assignment, here and in the window
-function ns.ShowTotemTooltip(owner, guid, e)
-    GameTooltip:SetOwner(owner, "ANCHOR_RIGHT")
-    local id = ns.Assigned(guid, e)
-    if id then GameTooltip:SetSpellByID(id) else GameTooltip:SetText(ns.ElementName(e), 1, 1, 1) end
-    local same = ns.SameTotem(guid, e)
-    if #same > 0 then
-        GameTooltip:AddLine(L["Same totem in this group: %s"]:format(table.concat(same, ", ")), 1, 0.8, 0.1, true)
-    end
+local function ShowTooltip(b)
+    if not ns.P.bar.tooltip then return end
+    ns.SetTotemTooltip(b, ns.myGUID, b.element, ns.Assigned(ns.myGUID, b.element))
+    GameTooltip:Show()
 end
 
 local function CreateButton(e)
-    local b = CreateFrame("Button", "ShamyPowerButton" .. e, bar, "SecureActionButtonTemplate,BackdropTemplate")
+    local b = CreateFrame("Button", "ShamyPowerButton" .. e, bar, "SecureActionButtonTemplate")
     b.element = e
-    ns.UI.Backdrop(b, { 0.05, 0.05, 0.07, 0.8 }, EMPTY)
-    b.icon = b:CreateTexture(nil, "ARTWORK")
-    b.icon:SetPoint("TOPLEFT", 2, -2)
-    b.icon:SetPoint("BOTTOMRIGHT", -2, 2)
-    b.icon:SetTexCoord(0.08, 0.92, 0.08, 0.92)
-    b.cooldown = CreateFrame("Cooldown", nil, b, "CooldownFrameTemplate")
-    b.cooldown:SetAllPoints(b.icon)
-    b.cooldown:SetReverse(true)
-    b.cooldown:SetDrawBling(false)
-    b.cooldown:SetDrawEdge(false)
+    b.parts = ns.CreateIcon(b)
+    b.key = b.parts.front:CreateFontString(nil, "OVERLAY")
+    b.next = b.parts.front:CreateTexture(nil, "OVERLAY")
+    b.next:SetPoint("BOTTOMLEFT", 2, 2)
+    b.next:Hide()
 
     b:RegisterForClicks("AnyDown", "AnyUp")
     b:SetAttribute("type1", "spell")
     b:HookScript("OnClick", function(_, button, down)
-        if button == "RightButton" and not down then ns.ToggleWindow() end
+        if button ~= "RightButton" or down then return end
+        if ns.P.list.open ~= "right" then ns.ToggleWindow()
+        elseif MayOpen() then ns.ToggleList(ListFor(b)) end
     end)
     b:EnableMouseWheel(true)
-    b:SetScript("OnMouseWheel", function(self, delta)
-        if InCombatLockdown() then return end
+    b:SetScript("OnMouseWheel", function(_, delta)
         ns.Cycle(ns.myGUID, e, -delta)
-        ns.ShowTotemTooltip(self, ns.myGUID, e)
-        GameTooltip:Show()
+        ShowTooltip(b)
     end)
-    b:SetScript("OnEnter", function(self)
-        ns.ShowTotemTooltip(self, ns.myGUID, e)
-        GameTooltip:Show()
+    b:SetScript("OnEnter", function()
+        ShowTooltip(b)
+        if not MayOpen() or ns.ListOwner() == b then return end
+        if ns.P.list.open == "hover" then ns.OpenList(ListFor(b))
+        elseif ns.P.list.open == "arrow" then ShowArrow(b) end
     end)
     b:SetScript("OnLeave", function() GameTooltip:Hide() end)
     return b
 end
 
+-- Short form of a key: SHIFT-1 -> S1, BUTTON4 -> M4, NUMPAD3 -> N3
+local SHORT = {
+    { "ALT%-", "A" }, { "CTRL%-", "C" }, { "SHIFT%-", "S" }, { "META%-", "M" },
+    { "MOUSEWHEELUP", "WU" }, { "MOUSEWHEELDOWN", "WD" }, { "BUTTON", "M" }, { "NUMPAD", "N" },
+    { "PAGEUP", "PU" }, { "PAGEDOWN", "PD" }, { "SPACE", "Sp" }, { "INSERT", "Ins" },
+    { "DELETE", "Del" }, { "HOME", "Hm" }, { "END", "End" },
+}
+local function ShortKey(key)
+    for _, r in ipairs(SHORT) do key = key:gsub(r[1], r[2]) end
+    return key
+end
+
+local function StyleButton(b)
+    local db, p = ns.P.bar, b.parts
+    b:SetSize(db.size, db.size)
+    ns.StyleIcon(p, db.size)
+    p.cooldown:SetDrawSwipe(db.sweep)
+    p.cooldown:SetReverse(db.sweepFills)
+
+    -- the game writes the time left: it is secret in combat
+    local t = db.time
+    p.cooldown:SetHideCountdownNumbers(not t.show)
+    p.cooldown:SetCountdownFont("ShamyPowerTimeFont")
+    p.cooldown:SetCountdownAbbrevThreshold(t.clock and 3600 or 0)
+    local text = p.cooldown:GetCountdownFontString()
+    text:ClearAllPoints()
+    text:SetPoint(t.point, b, t.point, t.x, t.y)
+
+    local k = db.key
+    ns.StyleText(b.key, k)
+    b.key:ClearAllPoints()
+    b.key:SetPoint(k.point, k.x, k.y)
+    b.key:SetText(k.show and db.keys[b.element] and ShortKey(db.keys[b.element]) or "")
+
+    b.next:SetSize(db.size * 0.45, db.size * 0.45)
+end
+
 -------------------------------------------------------------------------------
 -- The bar
 -------------------------------------------------------------------------------
+-- Macro conditions, so the game shows and hides the bar in combat too. It
+-- always shows while the window is open.
+local function Visibility()
+    local db = ns.P.bar
+    if ns.WindowShown() then return "show" end
+    local rule = ""
+    if db.hideVehicle then rule = rule .. "[vehicleui][overridebar][possessbar] hide; " end
+    if db.hideMounted then rule = rule .. "[mounted] hide; " end
+    if db.combat == "in" then rule = rule .. "[nocombat] hide; "
+    elseif db.combat == "out" then rule = rule .. "[combat] hide; " end
+    local function Show(on) return on and "show" or "hide" end
+    return ("%s[group:raid] %s; [group] %s; %s"):format(rule,
+        Show(db.showIn.raid), Show(db.showIn.party), Show(db.showIn.alone))
+end
+
+local function ShownElements()
+    local out = {}
+    for _, e in ipairs(ns.P.bar.order) do
+        if ns.P.bar.elements[e] then out[#out + 1] = e end
+    end
+    return out
+end
+
 function ns.BarSize()
-    local size = ns.db.bar.size
-    return size * #ns.ELEMENTS + GAP * (#ns.ELEMENTS - 1), size
+    local db = ns.P.bar
+    local n = math.max(1, #ShownElements())
+    local long = n * db.size + (n - 1) * db.gap
+    if db.vertical then return db.size, long end
+    return long, db.size
 end
 
 function ns.UpdateBar()
     if not bar then return end
     if InCombatLockdown() then
         stale = true
+        for _, b in pairs(buttons) do PaintNext(b) end
         return
     end
     stale = false
-    local db = ns.db.bar
+    local db = ns.P.bar
     bar:SetSize(ns.BarSize())
     bar:ClearAllPoints()
     bar:SetPoint("CENTER", UIParent, "CENTER", db.x, db.y)
-    bar:SetShown(db.alone or IsInGroup())
-    for i, e in ipairs(ns.ELEMENTS) do
+    RegisterStateDriver(bar, "visibility", Visibility())
+    PaintAlpha()
+
+    ns.StyleText(timeFont, db.time)
+    ClearOverrideBindings(bar)
+    for _, b in pairs(buttons) do b:Hide() end
+    for i, e in ipairs(ShownElements()) do
         local b = buttons[e]
-        b:SetSize(db.size, db.size)
-        b:SetPoint("LEFT", (i - 1) * (db.size + GAP), 0)
         b.spellID = ns.Assigned(ns.myGUID, e)
         b:SetAttribute("spell", b.spellID)
-        b.icon:SetTexture(b.spellID and C_Spell.GetSpellTexture(b.spellID))
+        if db.keys[e] then SetOverrideBindingClick(bar, false, db.keys[e], b:GetName(), "LeftButton") end
+        local offset = (i - 1) * (db.size + db.gap)
+        b:ClearAllPoints()
+        if db.vertical then b:SetPoint("TOP", 0, -offset) else b:SetPoint("LEFT", offset, 0) end
+        b:SetShown(b.spellID ~= nil or db.empty or ns.WindowShown())
+        StyleButton(b)
+        ns.SetIcon(b.parts, b.spellID)
+        PaintNext(b)
         PaintState(b)
     end
 end
 
 ns.OnLogin(function()
     if not ns.isShaman then return end
-    bar = CreateFrame("Frame", "ShamyPowerBar", UIParent)
+    inCombat = InCombatLockdown()
+    timeFont = CreateFont("ShamyPowerTimeFont")
+    bar = CreateFrame("Frame", "ShamyPowerBar", UIParent, "SecureHandlerStateTemplate")
     for _, e in ipairs(ns.ELEMENTS) do buttons[e] = CreateButton(e) end
     ns.UpdateBar()
-    ns.On("PLAYER_TOTEM_UPDATE", function()
-        for _, b in pairs(buttons) do PaintState(b) end
+    ns.On("PLAYER_TOTEM_UPDATE", PaintAll)
+    ns.On("PLAYER_REGEN_DISABLED", function()
+        inCombat = true
+        if not MayOpen() and ns.ListOwner() then ns.CloseList() end
+        PaintAlpha()
+        PaintAll()
     end)
     ns.On("PLAYER_REGEN_ENABLED", function()
+        inCombat = false
+        PaintAlpha()
+        PaintAll()
         if stale then ns.UpdateBar() end
     end)
 end)

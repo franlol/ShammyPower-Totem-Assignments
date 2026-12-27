@@ -21,5 +21,7 @@ Locales\esES.lua
 Core.lua
 Shamans.lua
 Comm.lua
+Look.lua
+List.lua
 Bar.lua
 Options.lua

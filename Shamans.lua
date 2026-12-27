@@ -121,7 +121,9 @@ function ns.SetAssigned(guid, e, spellID)
     State(guid).assigned[e] = spellID
 end
 
-local function Assign(guid, e, spellID)
+-- spellID nil: none
+function ns.Assign(guid, e, spellID)
+    if not ns.CanAssign(guid) then return end
     ns.SetAssigned(guid, e, spellID)
     if guid == ns.myGUID then ns.SendState(e) else ns.SendAssign(guid, e, spellID) end
     ns.Refresh()
@@ -133,24 +135,18 @@ function ns.Cycle(guid, e, dir)
     if not ns.CanAssign(guid) then return end
     local list = states[guid].known[e]
     local i = IndexOf(list, states[guid].assigned[e]) or 0
-    Assign(guid, e, list[(i + dir) % (#list + 1)])
+    ns.Assign(guid, e, list[(i + dir) % (#list + 1)])
 end
 
-function ns.Clear(guid, e)
-    if ns.CanAssign(guid) then Assign(guid, e, nil) end
-end
-
--- Other shamans of the same subgroup with the same totem
-function ns.SameTotem(guid, e)
-    local mine = ns.Assigned(guid, e)
+-- Names of the other shamans in a shaman's subgroup who are assigned a totem
+function ns.OthersWith(guid, e, spellID)
     local names, subgroup = {}, nil
-    if not mine then return names end
     for _, s in ipairs(shamans) do
         if s.guid == guid then subgroup = s.subgroup end
     end
     for _, s in ipairs(shamans) do
         local id = s.guid ~= guid and s.subgroup == subgroup and ns.Assigned(s.guid, e)
-        if id and C_Spell.GetSpellName(id) == C_Spell.GetSpellName(mine) then names[#names + 1] = s.name end
+        if id and C_Spell.GetSpellName(id) == C_Spell.GetSpellName(spellID) then names[#names + 1] = s.name end
     end
     return names
 end

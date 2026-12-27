@@ -3,12 +3,19 @@
 Totem assignments for WoW Forever: every shaman in the group gets a totem per
 element, and drops their own from a small bar.
 
-- `/shamy` opens the window: a row per shaman, a cell per element. Click or
-  use the wheel for the next totem, right click for none.
+- `/shamy` opens the window: a row per shaman, a cell per element. Click a
+  cell for the list of every totem that shaman knows; the wheel goes through
+  them and right click leaves none.
 - The group leader and assistants assign anyone; a shaman always assigns
   their own totems, and can let everyone do it.
-- The bar casts your assigned totems. Green border: placed. Yellow: another
-  totem of that element is. Red: none is. The time left shows on the icon.
+- The bar casts your assigned totems, by click or key. The border says if the
+  totem is placed, another one is, or none is. The time left shows on the icon.
+- The same list opens from the bar: with an arrow, on mouse over or with right
+  click.
+- Bar settings: elements and their order, direction, size, spacing, place,
+  when it shows, opacity, corners, zoom, border, colors, clock sweep, texts,
+  keys, and the list's side, size and lines. Saved in profiles, with export
+  and import.
 - Shamans need ShamyPower to be assigned; others in the group only to assign.
 - The game blocks addon messages during a boss fight: assign before the pull.
 - English and Spanish.
