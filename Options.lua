@@ -5,6 +5,7 @@
 --   Look        : the bar's icons and colors
 --   Texts       : time left and key
 --   Keys        : a key per element
+--   Notice      : the text that says who changed the player's totems
 --   General     : minimap button, language
 --   Profiles    : the bar's settings, export / import
 -- While the window is open the bar always shows; on its own pages, with a
@@ -24,32 +25,39 @@ local Build   -- builds the window (below)
 -------------------------------------------------------------------------------
 -- The bar's pages
 -------------------------------------------------------------------------------
-local BAR_PAGES = { layout = true, look = true, texts = true, keys = true }
+local BAR_PAGES = { notice = true, layout = true, look = true, texts = true, keys = true }
 
 function ns.WindowShown() return win ~= nil and win:IsShown() end
+function ns.StylingNotice() return ns.WindowShown() and win.current == "notice" end
 function ns.StylingBar() return ns.WindowShown() and BAR_PAGES[win.current] or false end
+
+local function Apply()
+    ns.UpdateBar()
+    ns.RefreshList()
+    ns.RefreshNotice()
+end
 
 -- getter and setter of a setting; where() is the table it is in, read each
 -- time: another profile brings other tables
 local function Field(where, key)
     return function() return where()[key] end, function(v)
         where()[key] = v
-        ns.UpdateBar()
-        ns.RefreshList()
+        Apply()
     end
 end
 local function Bar() return ns.P.bar end
 local function List() return ns.P.list end
+local function Notice() return ns.P.notice end
 
 local function Percent(v) return v .. "%" end
 
 local function Swatch(card, label, where, key, default, opts)
     opts = opts or {}
     opts.alpha, opts.default = true, default
-    card:Add(UI.Swatch(card, label, function() return where()[key] end, ns.UpdateBar, opts))
+    card:Add(UI.Swatch(card, label, function() return where()[key] end, Apply, opts))
 end
 
-local mover
+local mover, noticeMover
 
 local function MoveBar()
     mover = mover or UI.Mover({
@@ -63,6 +71,18 @@ local function MoveBar()
     local w, h = ns.BarSize()
     mover:SetSize(math.max(w, 110), math.max(h, 44))
     mover:Show()
+end
+
+local function MoveNotice()
+    noticeMover = noticeMover or UI.Mover({
+        label = L["Notice"],
+        get = function() return ns.P.notice.x, ns.P.notice.y end,
+        set = function(x, y)
+            ns.P.notice.x, ns.P.notice.y = x, y
+            ns.RefreshNotice()
+        end,
+    })
+    noticeMover:Show()
 end
 
 local ELEMENT_ROWS = {}   -- a row per element, kept: the list knows a row by its table
@@ -207,6 +227,21 @@ local POINTS = {
     { "BOTTOMLEFT", "Bottom left" }, { "BOTTOM", "Bottom" }, { "BOTTOMRIGHT", "Bottom right" },
 }
 
+-- Font, size, outline and color of a text
+local function FontRows(card, where, default, on)
+    local g, s = Field(where, "size")
+    card:Add(UI.Slider(card, L["Text size"], 6, 40, 1, g, s, { enableIf = on, format = UI.px, tip = L["The height of the letters."] }))
+    g, s = Field(where, "font")
+    card:Add(UI.Dropdown(card, L["Font"], function() return UI.MediaList("font") end,
+        function() return UI.ResolveMedia(where().font) or STANDARD_TEXT_FONT end, s,
+        { enableIf = on, tip = L["Fonts from other installed addons are listed too."] }))
+    g, s = Field(where, "outline")
+    card:Add(UI.Segmented(card, L["Outline"],
+        { { "", L["None"] }, { "OUTLINE", L["Thin"] }, { "THICKOUTLINE", L["Thick"] } }, g, s,
+        { enableIf = on, tip = L["The black line around the letters."] }))
+    Swatch(card, L["Color"], where, "color", default, { enableIf = on, tip = L["The color of the text."] })
+end
+
 local function TextCard(page, col, title, key, showTip, rows)
     local card = page:Add(col, UI.Card(page.content, title))
     local function Text() return ns.P.bar[key] end
@@ -214,17 +249,7 @@ local function TextCard(page, col, title, key, showTip, rows)
     local g, s = Field(Text, "show")
     card:Add(UI.Check(card, L["Show"], g, s, { tip = showTip }))
     if rows then rows(card, Text, On) end
-    g, s = Field(Text, "size")
-    card:Add(UI.Slider(card, L["Text size"], 6, 40, 1, g, s, { enableIf = On, format = UI.px, tip = L["The height of the letters."] }))
-    g, s = Field(Text, "font")
-    card:Add(UI.Dropdown(card, L["Font"], function() return UI.MediaList("font") end,
-        function() return UI.ResolveMedia(Text().font) or STANDARD_TEXT_FONT end, s,
-        { enableIf = On, tip = L["Fonts from other installed addons are listed too."] }))
-    g, s = Field(Text, "outline")
-    card:Add(UI.Segmented(card, L["Outline"],
-        { { "", L["None"] }, { "OUTLINE", L["Thin"] }, { "THICKOUTLINE", L["Thick"] } }, g, s,
-        { enableIf = On, tip = L["The black line around the letters."] }))
-    Swatch(card, L["Color"], Text, "color", ns.defaults.bar[key].color, { enableIf = On, tip = L["The color of the text."] })
+    FontRows(card, Text, ns.defaults.bar[key].color, On)
     local points = {}
     for i, p in ipairs(POINTS) do points[i] = { p[1], L[p[2]] } end
     g, s = Field(Text, "point")
@@ -259,6 +284,55 @@ local function BuildKeys(container)
             ns.UpdateBar()
         end, { tip = L["Casts the totem on this element's button. It replaces what the key does in the game."] }))
     end
+    page:Layout()
+end
+
+local function BuildNotice(container)
+    local page = UI.Page(container, 2)
+    local g, s
+    local function On() return ns.P.notice.show end
+    local function Free() return ns.P.notice.place == "FREE" end
+    local function ByBar() return not Free() end
+
+    local card = page:Add(1, UI.Card(page.content, L["Notice"]))
+    g, s = Field(Notice, "show")
+    card:Add(UI.Check(card, L["Show"], g, s,
+        { tip = L["Says who changed your totems, and from which to which. Your own changes don't show."] }))
+    g, s = Field(Notice, "combat")
+    card:Add(UI.Check(card, L["In combat"], g, s, { enableIf = On, tip = L["Off: changes made during a fight don't show."] }))
+    g, s = Field(Notice, "seconds")
+    card:Add(UI.Slider(card, L["Stays for"], 1, 15, 1, g, s,
+        { enableIf = On, format = function(v) return v .. " s" end, tip = L["Then it fades away. A new change by the same player starts it again."] }))
+    g, s = Field(Notice, "drift")
+    card:Add(UI.Check(card, L["Drifts as it fades"], g, s, { enableIf = On, tip = L["Off: it fades in its place."] }))
+    g, s = Field(Notice, "sound")
+    card:Add(UI.Dropdown(card, L["Sound"], { { "", L["None"] }, { "TELL_MESSAGE", L["Whisper"] },
+        { "MAP_PING", L["Map ping"] }, { "READY_CHECK", L["Ready check"] }, { "RAID_WARNING", L["Raid warning"] } }, g, s,
+        { enableIf = On, tip = L["Plays once per line."] }))
+    g, s = Field(Notice, "flash")
+    card:Add(UI.Check(card, L["Light up the button"], g, s, { tip = L["The bar's button of the changed totem flashes twice, with or without the text."] }))
+    card:Add(UI.Buttons(card, { { L["Try it"], ns.TryNotice, "accent" } }, { enableIf = On }))
+
+    card = page:Add(1, UI.Card(page.content, L["Position"]))
+    g, s = Field(Notice, "place")
+    card:Add(UI.Dropdown(card, L["Position"], { { "TOP", L["Above the bar"] }, { "BOTTOM", L["Below the bar"] },
+        { "LEFT", L["Left of the bar"] }, { "RIGHT", L["Right of the bar"] }, { "FREE", L["Anywhere"] } }, g, s,
+        { enableIf = On, tip = L["Beside the bar it follows it. Anywhere: you place it on the screen."] }))
+    g, s = Field(Notice, "distance")
+    card:Add(UI.Slider(card, L["Distance"], 0, 200, 1, g, s,
+        { showIf = ByBar, enableIf = On, format = UI.px, tip = L["The space between the bar and the text."] }))
+    card:Add(UI.Buttons(card, { { L["Move"], MoveNotice, "accent" } }, { showIf = Free, enableIf = On }))
+
+    card = page:Add(2, UI.Card(page.content, L["Totems"]))
+    g, s = Field(Notice, "icon")
+    card:Add(UI.Slider(card, L["Icon size"], 10, 64, 1, g, s, { enableIf = On, format = UI.px, tip = L["The side of each totem in the text."] }))
+    g, s = Field(Notice, "showOld")
+    card:Add(UI.Check(card, L["Show the totem before"], g, s, { enableIf = On, tip = L["Off: only the new totem shows."] }))
+
+    card = page:Add(2, UI.Card(page.content, L["Text"]))
+    g, s = Field(Notice, "classColor")
+    card:Add(UI.Check(card, L["Name in the class color"], g, s, { enableIf = On, tip = L["Off: the name has the color of the text."] }))
+    FontRows(card, Notice, ns.defaults.notice.color, On)
     page:Layout()
 end
 
@@ -305,11 +379,12 @@ end
 function Build()
     win = UI.Window({ name = "ShamyPowerWindow", title = "ShamyPower", version = ns.version,
         width = 760, height = 580, navWidth = 120 })
-    win:HookScript("OnShow", ns.UpdateBar)
+    win:HookScript("OnShow", Apply)
     win:HookScript("OnHide", function()
         if mover then mover:Hide() end
+        if noticeMover then noticeMover:Hide() end
         ns.CloseList()
-        ns.UpdateBar()
+        Apply()
     end)
     win:AddHeaderButton(L["Assignments"], ns.ToggleBoard)
     if ns.isShaman then
@@ -318,6 +393,7 @@ function Build()
         win:AddNav("look", L["Look"], BuildLook)
         win:AddNav("texts", L["Texts"], BuildTexts)
         win:AddNav("keys", L["Keys"], BuildKeys)
+        win:AddNav("notice", L["Notice"], BuildNotice)
     end
     win:AddSection(L["SETTINGS"])
     win:AddNav("general", L["General"], BuildGeneral)
@@ -326,12 +402,14 @@ function Build()
     return win
 end
 
--- a page change starts or ends the bar's sample
-local styling = false
+-- a page change starts or ends the samples
+local page
 UI.OnRefresh = function()
-    if ns.StylingBar() == styling then return end
-    styling = not styling
-    ns.UpdateBar()
+    local now = ns.WindowShown() and win.current or nil
+    if now == page then return end
+    page = now
+    if noticeMover then noticeMover:Hide() end
+    Apply()
 end
 
 function ns.ToggleSettings()

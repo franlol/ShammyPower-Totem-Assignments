@@ -10,7 +10,8 @@
 --     boardStyle = "modern" | "classic",
 --     profiles, profileOf = LibFlatyUI's profile store: how the bar looks
 -- }
--- ns.P is the profile in use: { bar = {...}, list = {...} }, see ns.defaults.
+-- ns.P is the profile in use: { bar = {...}, list = {...}, notice = {...} },
+-- see ns.defaults.
 -------------------------------------------------------------------------------
 
 local ADDON, ns = ...
@@ -63,6 +64,16 @@ ns.defaults = {
         sideH = "UP", sideV = "RIGHT",       -- where it opens, by the bar's direction
         size = 32, gap = 2, line = 12,
     },
+    notice = {                               -- who changed the player's totems
+        show = true, combat = true, flash = true,
+        place = "TOP",                       -- side of the bar, or "FREE": x, y from the screen center
+        distance = 24, x = 0, y = 0,
+        icon = 22, showOld = true,
+        font = "", outline = "OUTLINE", size = 14, color = { r = 1, g = 1, b = 1, a = 1 },
+        classColor = true,
+        seconds = 4, drift = true,
+        sound = "",                          -- a key of SOUNDKIT; "": none
+    },
 }
 
 local function Fill(t, def)
@@ -111,7 +122,10 @@ ns.On("PLAYER_LOGIN", function()
     ns.profiles = LibStub("LibFlatyUI-1.0").Profiles(ns.db, {
         complete = function(p) Fill(p, ns.defaults) end,
         loaded = function(p) ns.P = p end,
-        apply = function() ns.UpdateBar() end,
+        apply = function()
+            ns.UpdateBar()
+            ns.RefreshNotice()
+        end,
     })
     for _, fn in ipairs(starts) do fn() end
 end)

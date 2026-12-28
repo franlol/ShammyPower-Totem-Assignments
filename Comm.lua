@@ -153,7 +153,7 @@ end
 function receive.A1(author, guid, element, id)
     local e = Element(element)
     if not e or author == ns.myGUID or not ns.MayAssign(author, guid) then return end
-    ns.SetAssigned(guid, e, SpellID(id))
+    ns.SetAssigned(author, guid, e, SpellID(id))
     if guid == ns.myGUID then ns.SendState(e) end
     ns.Refresh()
 end

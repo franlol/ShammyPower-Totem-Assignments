@@ -152,6 +152,20 @@ local function CreateButton(e)
     b.element = e
     b.parts = ns.CreateIcon(b)
     b.key = b.parts.front:CreateFontString(nil, "OVERLAY")
+    local shine = b.parts.front:CreateTexture(nil, "OVERLAY")
+    shine:SetAllPoints()
+    shine:SetBlendMode("ADD")
+    shine:SetColorTexture(unpack(ns.ELEMENT_LOOK[e].color))
+    shine:SetAlpha(0)
+    b.shine = shine
+    b.flash = shine:CreateAnimationGroup()
+    for i = 1, 2 do
+        local a = b.flash:CreateAnimation("Alpha")
+        a:SetOrder(i)
+        a:SetFromAlpha(0.8)
+        a:SetToAlpha(0)
+        a:SetDuration(0.5)
+    end
     b.next = b.parts.front:CreateTexture(nil, "OVERLAY")
     b.next:SetPoint("BOTTOMLEFT", 2, 2)
     b.next:Hide()
@@ -197,6 +211,7 @@ local function StyleButton(b)
     local db, p = ns.P.bar, b.parts
     b:SetSize(db.size, db.size)
     ns.StyleIcon(p, db.size)
+    UI.SetShapeMask(b.shine, UI.Rounded(db.corners))
     p.cooldown:SetDrawSwipe(db.sweep)
     p.cooldown:SetReverse(db.sweepFills)
 
@@ -217,6 +232,12 @@ local function StyleButton(b)
 
     b.next:SetSize(db.size * 0.4, db.size * 0.4)
     b.assigned:SetSize(db.size * 0.4, db.size * 0.4)
+end
+
+-- Lights up an element's button
+function ns.FlashButton(e)
+    buttons[e].flash:Stop()
+    buttons[e].flash:Play()
 end
 
 -------------------------------------------------------------------------------

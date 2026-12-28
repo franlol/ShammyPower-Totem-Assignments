@@ -33,6 +33,9 @@
 ## Settings
 
 - [ ] Elements: untick, drag to reorder. Vertical. Size, spacing, Move, Reset.
+- [ ] Notice: a sample shows while its page is open and goes when it closes.
+      Every setting changes it at once; each position, Anywhere and Move; Try
+      it plays it, with the sound, and the sample comes back.
 - [ ] When it shows: with the window closed, each choice hides the bar.
 - [ ] Corners cut the icon, the border and the sweep alike.
 - [ ] Texts: font, size, color, position, 4 m / 3:45.
@@ -44,6 +47,9 @@
 - [ ] Report writes a line per shaman in the group's chat, once.
 - [ ] Clear by the leader empties the other's cells too. Without lead, Clear
       and Report are grey.
+- [ ] The leader changes your totem: the notice says who and from which to
+      which, and the button flashes. Several quick changes stay on one line.
+      Clear says it in words. Your own changes give no notice.
 - [ ] Each sees the other's row and totems within a few seconds.
 - [ ] The leader picks a totem for the other: it changes on their bar.
 - [ ] A totem the other shaman of the subgroup has is yellow in the list.

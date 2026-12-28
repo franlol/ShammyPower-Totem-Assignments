@@ -75,6 +75,12 @@ end
 
 function ns.InGroupWithMe(guid) return units[guid] ~= nil end
 
+-- Name and class of someone in the group
+function ns.Member(guid)
+    local unit = units[guid]
+    return UnitName(unit) or "?", select(2, UnitClass(unit))
+end
+
 -- Out of the group nobody else's state is kept up to date
 function ns.ForgetOthers()
     for guid in pairs(states) do
@@ -123,15 +129,19 @@ function ns.CanAssign(guid)
 end
 
 -- A new assignment also takes the place of what the player had chosen
-function ns.SetAssigned(guid, e, spellID)
+function ns.SetAssigned(author, guid, e, spellID)
+    local old = ns.Assigned(guid, e)
     State(guid).assigned[e] = spellID
-    if guid == ns.myGUID then ns.db.chars[guid].choice[e] = nil end
+    if guid ~= ns.myGUID then return end
+    ns.db.chars[guid].choice[e] = nil
+    local new = ns.Assigned(guid, e)
+    if author ~= guid and new ~= old then ns.NoticeChange(author, e, old, new) end
 end
 
 -- spellID nil: none
 function ns.Assign(guid, e, spellID)
     if not ns.CanAssign(guid) then return end
-    ns.SetAssigned(guid, e, spellID)
+    ns.SetAssigned(ns.myGUID, guid, e, spellID)
     if guid == ns.myGUID then ns.SendState(e) else ns.SendAssign(guid, e, spellID) end
     ns.Refresh()
 end
@@ -140,7 +150,7 @@ end
 function ns.ClearFor(author)
     for guid in pairs(states) do
         if ns.MayAssign(author, guid) then
-            for _, e in ipairs(ns.ELEMENTS) do ns.SetAssigned(guid, e, nil) end
+            for _, e in ipairs(ns.ELEMENTS) do ns.SetAssigned(author, guid, e, nil) end
         end
     end
     ns.Refresh()
