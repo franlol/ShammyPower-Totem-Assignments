@@ -40,9 +40,6 @@ local function Field(where, key)
 end
 local function Bar() return ns.P.bar end
 local function List() return ns.P.list end
-local function ClassicBar() return ns.P.bar.classic end
-local function IsClassic() return ns.P.bar.style == "classic" end
-local function IsModern() return not IsClassic() end
 
 local function Percent(v) return v .. "%" end
 
@@ -101,17 +98,11 @@ local function BuildLayout(container)
         { tip = L["Off: an element shows on the bar only once it has a totem."] }))
 
     card = page:Add(1, UI.Card(page.content, L["Size and place"]))
-    g, s = Field(Bar, "style")
-    card:Add(UI.Segmented(card, L["Style"], { { "modern", L["Modern"] }, { "classic", L["Classic"] } }, g, s,
-        { tip = L["Modern: an icon with a colored border. Classic: a wide button with icon, name and time, all of it in the state's color."] }))
     g, s = Field(Bar, "vertical")
     card:Add(UI.Segmented(card, L["Direction"], { { false, L["Horizontal"] }, { true, L["Vertical"] } }, g, s,
         { tip = L["The buttons in a row or in a column."] }))
     g, s = Field(Bar, "size")
-    card:Add(UI.Slider(card, L["Button size"], 16, 80, 1, g, s, { format = UI.px, tip = L["The side of each button. In the classic style, its height."] }))
-    g, s = Field(ClassicBar, "width")
-    card:Add(UI.Slider(card, L["Button width"], 60, 300, 1, g, s,
-        { showIf = IsClassic, format = UI.px, tip = L["A name that doesn't fit is cut."] }))
+    card:Add(UI.Slider(card, L["Button size"], 16, 80, 1, g, s, { format = UI.px, tip = L["The side of each button."] }))
     g, s = Field(Bar, "gap")
     card:Add(UI.Slider(card, L["Spacing"], 0, 30, 1, g, s, { format = UI.px, tip = L["The space between the buttons."] }))
     card:Add(UI.Buttons(card, {
@@ -181,14 +172,14 @@ local function BuildLook(container)
     g, s = Field(Bar, "zoom")
     card:Add(UI.Slider(card, L["Zoom"], 0, 30, 1, g, s, { format = Percent, tip = L["Cuts the edges of the picture. 8% removes the frame it comes with."] }))
     g, s = Field(Bar, "border")
-    card:Add(UI.Slider(card, L["Border"], 0, 8, 1, g, s, { showIf = IsModern, format = UI.px, tip = L["The colored line that says how the element is. 0 px removes it."] }))
+    card:Add(UI.Slider(card, L["Border"], 0, 8, 1, g, s, { format = UI.px, tip = L["The colored line that says how the element is. 0 px removes it."] }))
     Swatch(card, L["Background"], Bar, "background", ns.defaults.bar.background,
         { tip = L["Behind the icon: shows on buttons with no totem."] })
     g, s = Field(Bar, "greyMissing")
     card:Add(UI.Check(card, L["Grey while not placed"], g, s,
         { tip = L["The icon loses its color until the assigned totem is on the ground."] }))
 
-    card = page:Add(2, UI.Card(page.content, L["State colors"]))
+    card = page:Add(2, UI.Card(page.content, L["Border colors"]))
     for _, c in ipairs({
         { "placed", "Totem placed", "The assigned totem is on the ground." },
         { "other", "Another totem", "You placed a different totem of that element." },
@@ -197,13 +188,6 @@ local function BuildLook(container)
     }) do
         Swatch(card, L[c[2]], Bar, c[1], ns.defaults.bar[c[1]], { tip = L[c[3]] })
     end
-    g, s = Field(ClassicBar, "strength")
-    card:Add(UI.Slider(card, L["Color strength"], 10, 100, 5, g, s,
-        { showIf = IsClassic, format = Percent, tip = L["Lower lets the game show through the button."] }))
-    g, s = Field(ClassicBar, "texture")
-    card:Add(UI.Dropdown(card, L["Texture"], function() return UI.MediaList("statusbar") end,
-        function() return UI.ResolveMedia(ns.P.bar.classic.texture) end, s,
-        { showIf = IsClassic, tip = L["The pattern of the color. Textures from other installed addons are listed too."] }))
 
     card = page:Add(2, UI.Card(page.content, L["Clock sweep"]))
     local function Sweep() return ns.P.bar.sweep end
@@ -223,15 +207,10 @@ local POINTS = {
     { "BOTTOMLEFT", "Bottom left" }, { "BOTTOM", "Bottom" }, { "BOTTOMRIGHT", "Bottom right" },
 }
 
--- A text's settings. where: the table that has it, by its key; opts.rows adds
--- rows after the first, opts.placeIf says when its position can be chosen,
--- opts.fixed that it never can, opts.color is its default color
-local function TextCard(page, col, title, where, key, showTip, opts)
-    opts = opts or {}
-    local rows, placeIf = opts.rows, opts.placeIf
+local function TextCard(page, col, title, key, showTip, rows)
     local card = page:Add(col, UI.Card(page.content, title))
-    local function Text() return where()[key] end
-    local function On() return where()[key].show end
+    local function Text() return ns.P.bar[key] end
+    local function On() return ns.P.bar[key].show end
     local g, s = Field(Text, "show")
     card:Add(UI.Check(card, L["Show"], g, s, { tip = showTip }))
     if rows then rows(card, Text, On) end
@@ -245,29 +224,25 @@ local function TextCard(page, col, title, where, key, showTip, opts)
     card:Add(UI.Segmented(card, L["Outline"],
         { { "", L["None"] }, { "OUTLINE", L["Thin"] }, { "THICKOUTLINE", L["Thick"] } }, g, s,
         { enableIf = On, tip = L["The black line around the letters."] }))
-    Swatch(card, L["Color"], Text, "color", opts.color or ns.defaults.bar[key].color, { enableIf = On, tip = L["The color of the text."] })
-    if opts.fixed then return card end
+    Swatch(card, L["Color"], Text, "color", ns.defaults.bar[key].color, { enableIf = On, tip = L["The color of the text."] })
     local points = {}
     for i, p in ipairs(POINTS) do points[i] = { p[1], L[p[2]] } end
     g, s = Field(Text, "point")
-    card:Add(UI.Dropdown(card, L["Position"], points, g, s, { showIf = placeIf, enableIf = On, tip = L["The part of the button the text starts from."] }))
+    card:Add(UI.Dropdown(card, L["Position"], points, g, s, { enableIf = On, tip = L["The part of the button the text starts from."] }))
     g, s = Field(Text, "x")
-    card:Add(UI.Slider(card, L["Move sideways"], -40, 40, 1, g, s, { showIf = placeIf, enableIf = On, format = UI.px, tip = L["Negative goes left."] }))
+    card:Add(UI.Slider(card, L["Move sideways"], -40, 40, 1, g, s, { enableIf = On, format = UI.px, tip = L["Negative goes left."] }))
     g, s = Field(Text, "y")
-    card:Add(UI.Slider(card, L["Move up or down"], -40, 40, 1, g, s, { showIf = placeIf, enableIf = On, format = UI.px, tip = L["Negative goes down."] }))
-    return card
+    card:Add(UI.Slider(card, L["Move up or down"], -40, 40, 1, g, s, { enableIf = On, format = UI.px, tip = L["Negative goes down."] }))
 end
 
 local function BuildTexts(container)
     local page = UI.Page(container, 2)
-    TextCard(page, 1, L["Time left"], Bar, "time", L["How long the placed totem still lasts."], { placeIf = IsModern, rows = function(card, Text, On)
+    TextCard(page, 1, L["Time left"], "time", L["How long the placed totem still lasts."], function(card, Text, On)
         local g, s = Field(Text, "clock")
         card:Add(UI.Segmented(card, L["Minutes"], { { false, "4 m" }, { true, "3:45" } }, g, s,
             { enableIf = On, tip = L["How times over a minute are written."] }))
-    end })
-    TextCard(page, 2, L["Key"], Bar, "key", L["The key that casts the totem, set on the Keys page."])
-    TextCard(page, 1, L["Totem name"], ClassicBar, "name", L["Beside the icon. With no totem, the element's name."],
-        { fixed = true, color = ns.defaults.bar.classic.name.color }).showIf = IsClassic
+    end)
+    TextCard(page, 2, L["Key"], "key", L["The key that casts the totem, set on the Keys page."])
     page:Layout()
 end
 
