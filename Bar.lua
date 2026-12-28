@@ -96,6 +96,7 @@ local function ListFor(b)
     return { owner = b, guid = ns.myGUID, element = b.element, side = Side(),
         size = db.size, gap = db.gap, line = db.line, hover = db.open == "hover",
         offset = db.open == "arrow" and ARROW or 0,
+        may = function() return true end,
         none = function() return not ns.Assigned(ns.myGUID, b.element) end,
         pick = function(spellID) ns.Choose(b.element, spellID) end }
 end

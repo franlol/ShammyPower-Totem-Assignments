@@ -31,7 +31,8 @@
 - [ ] Each sees the other's row and totems within a few seconds.
 - [ ] The leader picks a totem for the other: it changes on their bar.
 - [ ] A totem the other shaman of the subgroup has is yellow in the list.
-- [ ] Without lead, only with "Anyone can assign them" on.
+- [ ] Without lead nobody changes a cell, not even their own, unless that
+      shaman has "Anyone can assign them" on; the bar's list still works.
 - [ ] A shaman without the addon shows as "no addon".
 - [ ] A non-shaman leader can assign, and has no bar.
 - [ ] Raid boss: the borders and times keep working.

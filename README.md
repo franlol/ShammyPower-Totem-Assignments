@@ -6,8 +6,8 @@ element, and drops their own from a small bar.
 - `/shamy` opens the window: a row per shaman, a cell per element. Click a
   cell for the list of every totem that shaman knows; the wheel goes through
   them and right click leaves none.
-- The group leader and assistants assign anyone; a shaman always assigns
-  their own totems, and can let everyone do it.
+- In a group only the leader and assistants assign; a shaman can let everyone
+  assign theirs. Out of a group you assign your own.
 - The bar has your assigned totems and casts them by click or key. Choosing
   another one there changes only your button, never the assignment. The border says if the
   totem is placed, another one is, or none is. The time left shows on the icon.

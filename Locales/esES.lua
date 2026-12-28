@@ -27,7 +27,7 @@ ns.translations.esES = {
     ["No totem"] = "Sin tótem",
     ["Your totems"] = "Tus tótems",
     ["Anyone can assign them"] = "Cualquiera puede asignarlos",
-    ["Off: only you, the group leader and assistants."] = "Desactivado: solo tú, el líder del grupo y los ayudantes.",
+    ["Off: in a group, only the leader and assistants."] = "Desactivado: en grupo, solo el líder y los ayudantes.",
 
     -- Layout
     ["BAR"] = "BARRA",

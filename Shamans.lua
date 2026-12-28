@@ -102,10 +102,10 @@ function ns.Assigned(guid, e)
     return st.known[e][IndexOf(st.known[e], st.assigned[e])]
 end
 
--- A group leader or assistant assigns anyone; others only themselves and
--- those who let everyone do it
+-- In a group only its leader and assistants assign, and everyone those who
+-- let them; alone, the player their own
 function ns.MayAssign(author, guid)
-    if author == guid then return true end
+    if not IsInGroup() then return author == guid end
     local unit, st = units[author], states[guid]
     if not (unit and st and units[guid]) then return false end
     return st.free or UnitIsGroupLeader(unit) or UnitIsGroupAssistant(unit)
@@ -113,8 +113,8 @@ end
 
 -- No messages get out in a boss fight, so then only one's own can change
 function ns.CanAssign(guid)
-    if not states[guid] then return false end
-    return guid == ns.myGUID or (not ns.InEncounter() and ns.MayAssign(ns.myGUID, guid))
+    if guid ~= ns.myGUID and ns.InEncounter() then return false end
+    return ns.MayAssign(ns.myGUID, guid)
 end
 
 -- A new assignment also takes the place of what the player had chosen

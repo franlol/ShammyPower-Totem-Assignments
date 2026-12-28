@@ -25,7 +25,7 @@ local SIDES = {
 
 local list
 local items = {}
-local open   -- { owner, guid, element, side, size, gap, line, offset, hover, none, pick }
+local open   -- { owner, guid, element, side, size, gap, line, offset, hover, may, none, pick }
 
 function ns.CloseList()
     if open then
@@ -100,7 +100,7 @@ end
 -- Fills the open list again: what a shaman knows or has can change
 function ns.RefreshList()
     if not open then return end
-    if not ns.CanAssign(open.guid) then return ns.CloseList() end
+    if not open.may() then return ns.CloseList() end
     local known = ns.GetState(open.guid).known[open.element]
     local assigned = ns.Assigned(open.guid, open.element)
     local side, size, step = SIDES[open.side], open.size, open.size + open.gap
@@ -133,10 +133,11 @@ function ns.RefreshList()
 end
 
 -- opts: owner, guid, element, side, size, gap, line (icons per line),
--- offset (from the owner), hover (closes when the mouse leaves), none()
--- (whether no totem is a choice), pick(spellID or nil)
+-- offset (from the owner), hover (closes when the mouse leaves), may()
+-- (whether the player can pick), none() (whether no totem is a choice),
+-- pick(spellID or nil)
 function ns.OpenList(opts)
-    if not ns.CanAssign(opts.guid) then return end
+    if not opts.may() then return end
     if not list then CreateList() end
     open = opts
     list.away = 0

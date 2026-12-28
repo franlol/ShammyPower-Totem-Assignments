@@ -57,6 +57,7 @@ local function CreateCell(row, e)
         GameTooltip:Hide()
         ns.ToggleList({ owner = c, guid = row.guid, element = e, side = "DOWN",
             size = CELL, gap = 2, line = 12, offset = 2,
+            may = function() return ns.CanAssign(row.guid) end,
             none = function() return true end,
             pick = function(spellID) ns.Assign(row.guid, e, spellID) end })
     end)
@@ -151,7 +152,7 @@ local function BuildAssignments(container)
     if ns.isShaman then
         card = page:Add(1, UI.Card(page.content, L["Your totems"]))
         card:Add(UI.Check(card, L["Anyone can assign them"], ns.IsFree, ns.SetFree,
-            { tip = L["Off: only you, the group leader and assistants."] }))
+            { tip = L["Off: in a group, only the leader and assistants."] }))
     end
     page:Layout()
 end
