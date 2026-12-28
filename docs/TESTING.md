@@ -33,6 +33,7 @@
 ## Settings
 
 - [ ] Elements: untick, drag to reorder. Vertical. Size, spacing, Move, Reset.
+      A second click on Move ends it, here and on the Notice page.
 - [ ] Notice: a sample shows while its page is open and goes when it closes.
       Every setting changes it at once; each position, Anywhere and Move; Try
       it plays it, with the sound, and the sample comes back.

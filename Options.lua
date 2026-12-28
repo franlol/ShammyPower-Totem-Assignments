@@ -59,6 +59,7 @@ end
 
 local mover, noticeMover
 
+-- The Move buttons: a second click ends it
 local function MoveBar()
     mover = mover or UI.Mover({
         label = "ShamyPower",
@@ -70,7 +71,7 @@ local function MoveBar()
     })
     local w, h = ns.BarSize()
     mover:SetSize(math.max(w, 110), math.max(h, 44))
-    mover:Show()
+    mover:SetShown(not mover:IsShown())
 end
 
 local function MoveNotice()
@@ -82,7 +83,7 @@ local function MoveNotice()
             ns.RefreshNotice()
         end,
     })
-    noticeMover:Show()
+    noticeMover:SetShown(not noticeMover:IsShown())
 end
 
 local ELEMENT_ROWS = {}   -- a row per element, kept: the list knows a row by its table
