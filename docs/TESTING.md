@@ -23,6 +23,9 @@
 - [ ] `/shamy`: the rows come in, each column in its element's color, every
       totem name fits. Drag it: `/reload` keeps the place.
 - [ ] Changing a totem lights up the cell. The list shows icon and name.
+- [ ] Settings > General > Assignments > Classic: the window changes at once.
+      Icons, titles, buttons and the check fit; hovering lights a cell; the
+      name's color says who you can assign. Back to Modern: as before.
 - [ ] Clear asks for a second click and empties every cell.
 - [ ] Minimap button: left click the assignments, right click the settings.
 - [ ] Settings > General > Language changes this window too.

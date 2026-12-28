@@ -95,7 +95,6 @@ local function CreateList()
     list:SetFrameStrata("FULLSCREEN_DIALOG")
     list:SetClampedToScreen(true)
     list:EnableMouse(true)
-    UI.Backdrop(list, T.window, T.windowBorder)
     list:SetScript("OnUpdate", Watch)
     ns.On("GLOBAL_MOUSE_DOWN", function()
         if open and not (list:IsMouseOver() or open.owner:IsMouseOver()) then ns.CloseList() end
@@ -168,12 +167,13 @@ end
 -- opts: owner, guid, element, side, size, width (nil: icons alone), gap,
 -- line (totems per line), offset (from the owner), hover (closes when the mouse leaves), may()
 -- (whether the player can pick), none() (whether no totem is a choice),
--- pick(spellID or nil)
+-- pick(spellID or nil), classic (the frame in the classic style)
 function ns.OpenList(opts)
     if not opts.may() then return end
     if not list then CreateList() end
     open = opts
     list.away = 0
+    if opts.classic then ns.ClassicBackdrop(list, 0.9) else UI.Backdrop(list, T.window, T.windowBorder) end
     ns.RefreshList()
     list:Show()
 end

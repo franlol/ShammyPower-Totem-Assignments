@@ -7,6 +7,7 @@
 --     chars    = { [guid] = { assigned = { [element] = spellID },
 --                            choice = { [element] = spellID }, free = bool } },
 --     board    = { x, y }: where the assignments window is (its top center),
+--     boardStyle = "modern" | "classic",
 --     profiles, profileOf = LibFlatyUI's profile store: how the bar looks
 -- }
 -- ns.P is the profile in use: { bar = {...}, list = {...} }, see ns.defaults.
@@ -24,7 +25,7 @@ function ns.Print(msg)
     print("|cff4099ffShamyPower|r: " .. msg)
 end
 
-local ACCOUNT = { icon = {}, chars = {} }
+local ACCOUNT = { icon = {}, chars = {}, boardStyle = "modern" }
 
 -- Colors are { r, g, b, a }
 ns.defaults = {

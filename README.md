@@ -6,6 +6,8 @@ element, and drops their own from a small bar.
 - `/shamy` opens the assignments: a row per shaman, a cell per element. Click
   a cell for the list of every totem that shaman knows and who else has it;
   the wheel goes through them and right click leaves none.
+- That window has two styles, in Settings > General: Modern, and Classic, a
+  compact table of icons with the game's own buttons.
 - Report writes the assignments in the group's chat, Refresh asks every shaman
   again and Clear leaves everyone with none.
 - `/shamy config` (or right click on the minimap button) opens the settings.

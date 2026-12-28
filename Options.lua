@@ -283,6 +283,13 @@ local function BuildGeneral(container)
             ns.RebuildBoard()
         end,
     } })
+    local card = page:Add(2, UI.Card(page.content, L["Assignments"]))
+    card:Add(UI.Segmented(card, L["Style"], { { "modern", L["Modern"] }, { "classic", L["Classic"] } },
+        function() return ns.db.boardStyle end, function(v)
+            if v == ns.db.boardStyle then return end
+            ns.db.boardStyle = v
+            ns.RebuildBoard()
+        end, { tip = L["Modern: the icon and name of each totem, in its element's color. Classic: a compact table of icons, with the game's own buttons."] }))
     page:Layout()
 end
 

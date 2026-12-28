@@ -1,8 +1,8 @@
 -------------------------------------------------------------------------------
--- ShamyPower - A totem's icon: its parts and their style
+-- ShamyPower - What the bar, the list and the assignments window share: the
+-- elements' colors, the classic frame, a totem's icon and its tooltip
 --
--- The bar's buttons, the list and the window's cells are built with it. From
--- back to front: background, icon, cooldown sweep, border.
+-- An icon, from back to front: background, icon, cooldown sweep, border.
 -------------------------------------------------------------------------------
 
 local _, ns = ...
@@ -11,6 +11,37 @@ local UI = ns.UI
 
 local WHITE = "Interface\\Buttons\\WHITE8X8"
 
+ns.ELEMENT_LOOK = {
+    [EARTH_TOTEM_SLOT] = { color = { 0.62, 0.82, 0.32 }, icon = "Interface\\Icons\\INV_Elemental_Primal_Earth" },
+    [FIRE_TOTEM_SLOT] = { color = { 1, 0.45, 0.2 }, icon = "Interface\\Icons\\INV_Elemental_Primal_Fire" },
+    [WATER_TOTEM_SLOT] = { color = { 0.25, 0.65, 1 }, icon = "Interface\\Icons\\INV_Elemental_Primal_Water" },
+    [AIR_TOTEM_SLOT] = { color = { 0.74, 0.64, 1 }, icon = "Interface\\Icons\\INV_Elemental_Primal_Air" },
+}
+ns.SHARED_COLOR = { 1, 0.8, 0.1 }   -- a totem two shamans of a group have
+
+ns.boardStyles = {}                 -- the assignments window's, by key: see Board.lua
+
+-------------------------------------------------------------------------------
+-- The classic style's frame: the game's tooltip border over black, at an
+-- opacity
+-------------------------------------------------------------------------------
+function ns.ClassicBorderColor(frame, light)
+    frame:SetBackdropBorderColor(0.7 * light, 0.7 * light, 0.7 * light, 1)
+end
+
+function ns.ClassicBackdrop(frame, opacity, edgeSize)
+    edgeSize = edgeSize or 8
+    local inset = edgeSize / 4
+    frame:SetBackdrop({ bgFile = WHITE,
+        edgeFile = "Interface\\Tooltips\\UI-Tooltip-Border", edgeSize = edgeSize,
+        insets = { left = inset, right = inset, top = inset, bottom = inset } })
+    frame:SetBackdropColor(0, 0, 0, opacity)
+    ns.ClassicBorderColor(frame, 1)
+end
+
+-------------------------------------------------------------------------------
+-- Icons
+-------------------------------------------------------------------------------
 function ns.CreateIcon(frame)
     local p = { frame = frame }
     p.background = frame:CreateTexture(nil, "BACKGROUND")

@@ -43,6 +43,11 @@ ns.translations.esES = {
     ["Asks every shaman for their totems again."] = "Vuelve a pedir sus tótems a cada chamán.",
     ["Clear"] = "Limpiar",
     ["Leaves every shaman with no totem assigned."] = "Deja a todos los chamanes sin tótems asignados.",
+    ["Are you sure?"] = "¿Seguro?",
+    ["Style"] = "Estilo",
+    ["Modern"] = "Moderno",
+    ["Classic"] = "Clásico",
+    ["Modern: the icon and name of each totem, in its element's color. Classic: a compact table of icons, with the game's own buttons."] = "Moderno: el icono y el nombre de cada tótem, con el color de su elemento. Clásico: una tabla compacta de iconos, con los botones del propio juego.",
     ["Anyone can assign my totems"] = "Cualquiera puede asignar mis tótems",
     ["Off: in a group, only the leader and assistants."] = "Desactivado: en grupo, solo el líder y los ayudantes.",
 
