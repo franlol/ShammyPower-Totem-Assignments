@@ -24,4 +24,5 @@ Comm.lua
 Look.lua
 List.lua
 Bar.lua
+Board.lua
 Options.lua

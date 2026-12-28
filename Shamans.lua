@@ -102,13 +102,18 @@ function ns.Assigned(guid, e)
     return st.known[e][IndexOf(st.known[e], st.assigned[e])]
 end
 
+function ns.IsLead(guid)
+    local unit = units[guid]
+    return IsInGroup() and unit ~= nil and (UnitIsGroupLeader(unit) or UnitIsGroupAssistant(unit))
+end
+
 -- In a group only its leader and assistants assign, and everyone those who
 -- let them; alone, the player their own
 function ns.MayAssign(author, guid)
     if not IsInGroup() then return author == guid end
-    local unit, st = units[author], states[guid]
-    if not (unit and st and units[guid]) then return false end
-    return st.free or UnitIsGroupLeader(unit) or UnitIsGroupAssistant(unit)
+    local st = states[guid]
+    if not (st and units[author] and units[guid]) then return false end
+    return st.free or ns.IsLead(author)
 end
 
 -- No messages get out in a boss fight, so then only one's own can change
@@ -129,6 +134,22 @@ function ns.Assign(guid, e, spellID)
     ns.SetAssigned(guid, e, spellID)
     if guid == ns.myGUID then ns.SendState(e) else ns.SendAssign(guid, e, spellID) end
     ns.Refresh()
+end
+
+-- Every shaman the author may assign is left with nothing
+function ns.ClearFor(author)
+    for guid in pairs(states) do
+        if ns.MayAssign(author, guid) then
+            for _, e in ipairs(ns.ELEMENTS) do ns.SetAssigned(guid, e, nil) end
+        end
+    end
+    ns.Refresh()
+end
+
+function ns.ClearAll()
+    if IsInGroup() and (ns.InEncounter() or not ns.IsLead(ns.myGUID)) then return end
+    ns.ClearFor(ns.myGUID)
+    ns.SendClear()
 end
 
 -- The totem after (dir 1) or before (-1) another in a list; with none, no
@@ -178,6 +199,7 @@ function ns.SetFree(on)
     states[ns.myGUID].free = on
     ns.db.chars[ns.myGUID].free = on
     for _, e in ipairs(ns.ELEMENTS) do ns.SendState(e) end
+    ns.Refresh()
 end
 
 -- The totem on the player's bar: the one they chose there, else the assigned

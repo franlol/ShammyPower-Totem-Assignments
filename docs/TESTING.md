@@ -18,6 +18,15 @@
 - [ ] A key set on the Keys page casts, and shows on the button.
 - [ ] `/reload` keeps assignments and settings. Language switch works.
 
+## Assignments window
+
+- [ ] `/shamy`: the rows come in, each column in its element's color, every
+      totem name fits. Drag it: `/reload` keeps the place.
+- [ ] Changing a totem lights up the cell. The list shows icon and name.
+- [ ] Clear asks for a second click and empties every cell.
+- [ ] Minimap button: left click the assignments, right click the settings.
+- [ ] Settings > General > Language changes this window too.
+
 ## Settings
 
 - [ ] Elements: untick, drag to reorder. Vertical. Size, spacing, Move, Reset.
@@ -28,6 +37,10 @@
 
 ## With another shaman with the addon
 
+- [ ] A change by the leader lights up the cell on the other's window.
+- [ ] Report writes a line per shaman in the group's chat, once.
+- [ ] Clear by the leader empties the other's cells too. Without lead, Clear
+      and Report are grey.
 - [ ] Each sees the other's row and totems within a few seconds.
 - [ ] The leader picks a totem for the other: it changes on their bar.
 - [ ] A totem the other shaman of the subgroup has is yellow in the list.

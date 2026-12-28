@@ -163,7 +163,7 @@ local function CreateButton(e)
     b:SetAttribute("type1", "spell")
     b:HookScript("OnClick", function(_, button, down)
         if button ~= "RightButton" or down then return end
-        if ns.P.list.open ~= "right" then ns.ToggleWindow()
+        if ns.P.list.open ~= "right" then ns.ToggleBoard()
         elseif MayOpen() then ns.ToggleList(ListFor(b)) end
     end)
     b:EnableMouseWheel(true)

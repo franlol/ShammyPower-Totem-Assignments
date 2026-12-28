@@ -6,6 +6,7 @@
 --     icon     = LibDBIcon's saved state,
 --     chars    = { [guid] = { assigned = { [element] = spellID },
 --                            choice = { [element] = spellID }, free = bool } },
+--     board    = { x, y }: where the assignments window is (its top center),
 --     profiles, profileOf = LibFlatyUI's profile store: how the bar looks
 -- }
 -- ns.P is the profile in use: { bar = {...}, list = {...} }, see ns.defaults.
@@ -118,21 +119,24 @@ end)
 function ns.Refresh()
     ns.UpdateBar()
     ns.RefreshList()
-    ns.RefreshWindow()
+    ns.RefreshBoard()
 end
 
 -------------------------------------------------------------------------------
--- /shamy: the window. "check": a plain-words self-check.
+-- /shamy: the assignments. "config": the settings. "check": a plain-words
+-- self-check.
 -------------------------------------------------------------------------------
 SLASH_SHAMYPOWER1 = "/shamypower"
 SLASH_SHAMYPOWER2 = "/shamy"
 SlashCmdList.SHAMYPOWER = function(msg)
-    if strtrim(msg or ""):lower() == "check" then return ns.Check() end
-    ns.ToggleWindow()
+    msg = strtrim(msg or ""):lower()
+    if msg == "check" then return ns.Check() end
+    if msg == "config" then return ns.ToggleSettings() end
+    ns.ToggleBoard()
 end
 
 function ShamyPower_OnCompartmentClick()
-    ns.ToggleWindow()
+    ns.ToggleBoard()
 end
 
 function ns.Check()

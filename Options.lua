@@ -1,7 +1,6 @@
 -------------------------------------------------------------------------------
--- ShamyPower - The window (LibFlatyUI-1.0)
+-- ShamyPower - The settings window (LibFlatyUI-1.0)
 --
---   Assignments : a row per shaman, a cell per element
 --   Layout      : the bar's elements, size, place, when it shows, its list
 --   Look        : the bar's icons and colors
 --   Texts       : time left and key
@@ -15,147 +14,12 @@
 local ADDON, ns = ...
 local L = ns.L
 local UI = ns.UI
-local T = UI.theme
 
 UI.OnChange = function() UI.RefreshAll() end
 UI.Translate(L)
 
 local win
 local Build   -- builds the window (below)
-
--------------------------------------------------------------------------------
--- Assignments
--------------------------------------------------------------------------------
-local ROW_H, CELL, COLUMN, HEAD_H = 38, 32, 62, 20
-
-local function CreateCell(row, e)
-    local c = CreateFrame("Button", nil, row, "BackdropTemplate")
-    c:SetSize(CELL, CELL)
-    UI.Backdrop(c, T.field)
-    c.icon = c:CreateTexture(nil, "ARTWORK")
-    c.icon:SetPoint("TOPLEFT", 1, -1)
-    c.icon:SetPoint("BOTTOMRIGHT", -1, 1)
-    c.icon:SetTexCoord(0.08, 0.92, 0.08, 0.92)
-
-    local function Tooltip()
-        ns.SetTotemTooltip(c, row.guid, e, ns.Assigned(row.guid, e))
-        if ns.CanAssign(row.guid) then
-            GameTooltip:AddLine(" ")
-            GameTooltip:AddDoubleLine(L["Click"], L["Choose a totem"], 1, 0.82, 0, 1, 1, 1)
-            GameTooltip:AddDoubleLine(L["Right click"], L["No totem"], 1, 0.82, 0, 1, 1, 1)
-        end
-        GameTooltip:Show()
-    end
-    c:RegisterForClicks("LeftButtonUp", "RightButtonUp")
-    c:SetScript("OnClick", function(_, button)
-        if button == "RightButton" then
-            ns.CloseList()
-            ns.Assign(row.guid, e, nil)
-            Tooltip()
-            return
-        end
-        GameTooltip:Hide()
-        ns.ToggleList({ owner = c, guid = row.guid, element = e, side = "DOWN",
-            size = CELL, gap = 2, line = 12, offset = 2,
-            may = function() return ns.CanAssign(row.guid) end,
-            none = function() return true end,
-            pick = function(spellID) ns.Assign(row.guid, e, spellID) end })
-    end)
-    c:EnableMouseWheel(true)
-    c:SetScript("OnMouseWheel", function(_, delta)
-        ns.Cycle(row.guid, e, -delta)
-        Tooltip()
-    end)
-    c:SetScript("OnEnter", function()
-        if ns.CanAssign(row.guid) then c:SetBackdropBorderColor(unpack(T.accent)) end
-        Tooltip()
-    end)
-    c:SetScript("OnLeave", function()
-        c:SetBackdropBorderColor(unpack(T.border))
-        GameTooltip:Hide()
-    end)
-    return c
-end
-
--- The x of an element's column, from the right edge of the table
-local function ColumnX(i) return -(#ns.ELEMENTS - i) * COLUMN end
-
-local function CreateRow(grid)
-    local row = CreateFrame("Frame", nil, grid)
-    row:SetHeight(ROW_H)
-    row.group = UI.Text(row, "", T.labelFont, T.muted)
-    row.group:SetPoint("LEFT")
-    row.name = UI.Text(row, "", T.labelFont)
-    row.name:SetPoint("LEFT", 24, 0)
-    row.name:SetTextColor(RAID_CLASS_COLORS.SHAMAN:GetRGB())
-    row.missing = UI.Text(row, L["no addon"], T.labelFont, T.muted)
-    row.missing:SetPoint("RIGHT")
-    row.cells = {}
-    for i, e in ipairs(ns.ELEMENTS) do
-        local c = CreateCell(row, e)
-        c:SetPoint("CENTER", row, "RIGHT", ColumnX(i) - COLUMN / 2, 0)
-        row.cells[e] = c
-    end
-    return row
-end
-
-local function FillRow(row, s)
-    row.guid = s.guid
-    row.group:SetText(IsInRaid() and s.subgroup or "")
-    row.name:SetText(s.name)
-    row.name:SetAlpha(s.known and 1 or 0.5)
-    row.missing:SetShown(not s.known)
-    for e, c in pairs(row.cells) do
-        c:SetShown(s.known ~= nil)
-        local id = ns.Assigned(s.guid, e)
-        c.icon:SetTexture(id and C_Spell.GetSpellTexture(id))
-        c:SetAlpha(ns.CanAssign(s.guid) and 1 or 0.6)
-    end
-end
-
-local function CreateGrid(card)
-    local grid = CreateFrame("Frame", nil, card)
-    grid:SetHeight(HEAD_H)
-    local rows = {}
-    for i, e in ipairs(ns.ELEMENTS) do
-        local t = UI.Text(grid, ns.ElementName(e), T.labelFont, T.muted)
-        t:SetPoint("CENTER", grid, "TOPRIGHT", ColumnX(i) - COLUMN / 2, -HEAD_H / 2)
-    end
-    local empty = UI.Text(grid, L["No shamans in your group."], T.labelFont, T.muted)
-    empty:SetPoint("TOPLEFT", 0, -HEAD_H - 8)
-    function grid:Refresh()
-        local list = ns.Shamans()
-        for i, s in ipairs(list) do
-            local row = rows[i]
-            if not row then
-                row = CreateRow(self)
-                row:SetPoint("TOPLEFT", 0, -HEAD_H - (i - 1) * ROW_H)
-                row:SetPoint("TOPRIGHT", 0, -HEAD_H - (i - 1) * ROW_H)
-                rows[i] = row
-            end
-            FillRow(row, s)
-            row:Show()
-        end
-        for i = #list + 1, #rows do rows[i]:Hide() end
-        empty:SetShown(#list == 0)
-        self:SetHeight(HEAD_H + math.max(1, #list) * ROW_H)
-    end
-    grid:SetScript("OnShow", grid.Refresh)
-    table.insert(UI.widgets, grid)
-    return grid
-end
-
-local function BuildAssignments(container)
-    local page = UI.Page(container, 1)
-    local card = page:Add(1, UI.Card(page.content, L["Assignments"]))
-    card:Add(CreateGrid(card))
-    if ns.isShaman then
-        card = page:Add(1, UI.Card(page.content, L["Your totems"]))
-        card:Add(UI.Check(card, L["Anyone can assign them"], ns.IsFree, ns.SetFree,
-            { tip = L["Off: in a group, only the leader and assistants."] }))
-    end
-    page:Layout()
-end
 
 -------------------------------------------------------------------------------
 -- The bar's pages
@@ -253,7 +117,7 @@ local function BuildLayout(container)
     g, s = Field(List, "open")
     card:Add(UI.Segmented(card, L["Opens with"],
         { { "arrow", L["Arrow"] }, { "hover", L["Mouse over"] }, { "right", L["Right click"] } }, g, s,
-        { tip = L["Arrow: a small arrow shows beside the button under the mouse. With the first two, right click opens this window."] }))
+        { tip = L["Arrow: a small arrow shows beside the button under the mouse. With the first two, right click opens the assignments."] }))
     local function Vertical() return ns.P.bar.vertical end
     local function Horizontal() return not ns.P.bar.vertical end
     local sideTip = { tip = L["The side of the button where the list comes out."] }
@@ -403,6 +267,9 @@ end
 -------------------------------------------------------------------------------
 local minimapButton
 
+-- What the minimap button's tooltip says a click does
+local function NameClick() UI.strings.openOptions = L["Open the assignments"] end
+
 local function BuildGeneral(container)
     local page = UI.Page(container, 2)
     UI.AddonCard(page, 1, { minimap = minimapButton, language = {
@@ -411,7 +278,9 @@ local function BuildGeneral(container)
             if v == ns.language then return end
             ns.db.language = v
             ns.SetLanguage(v)
+            NameClick()
             UI.Rebuild(win, Build)
+            ns.RebuildBoard()
         end,
     } })
     page:Layout()
@@ -435,8 +304,7 @@ function Build()
         ns.CloseList()
         ns.UpdateBar()
     end)
-    win:AddSection(L["TOTEMS"])
-    win:AddNav("assignments", L["Assignments"], BuildAssignments)
+    win:AddHeaderButton(L["Assignments"], ns.ToggleBoard)
     if ns.isShaman then
         win:AddSection(L["BAR"])
         win:AddNav("layout", L["Layout"], BuildLayout)
@@ -447,7 +315,7 @@ function Build()
     win:AddSection(L["SETTINGS"])
     win:AddNav("general", L["General"], BuildGeneral)
     if ns.isShaman then win:AddNav("profiles", L["Profiles"], BuildProfiles) end
-    win:Select("assignments")
+    win:Select(ns.isShaman and "layout" or "general")
     return win
 end
 
@@ -459,11 +327,7 @@ UI.OnRefresh = function()
     ns.UpdateBar()
 end
 
-function ns.RefreshWindow()
-    if ns.WindowShown() then UI.RefreshAll() end
-end
-
-function ns.ToggleWindow()
+function ns.ToggleSettings()
     if win then
         win:Toggle()
     else
@@ -473,10 +337,12 @@ function ns.ToggleWindow()
 end
 
 ns.OnLogin(function()
+    NameClick()
     minimapButton = UI.MinimapButton({
         name = ADDON, version = ns.version,
         icon = "Interface\\Icons\\Spell_Nature_StoneSkinTotem",
         db = ns.db.icon,
-        onClick = ns.ToggleWindow,
+        onClick = ns.ToggleBoard,
+        rightClick = { function() return L["Settings"] end, ns.ToggleSettings },
     })
 end)
