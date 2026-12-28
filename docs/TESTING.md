@@ -30,6 +30,10 @@
 ## Settings
 
 - [ ] Elements: untick, drag to reorder. Vertical. Size, spacing, Move, Reset.
+- [ ] Style, Classic: the whole button is green, yellow or red, in combat too.
+      Icon, name and time don't overlap, in a row and in a column. Width,
+      color strength, texture and the name's text work. Back to Modern: the
+      bar is as it was.
 - [ ] When it shows: with the window closed, each choice hides the bar.
 - [ ] Corners cut the icon, the border and the sweep alike.
 - [ ] Texts: font, size, color, position, 4 m / 3:45.

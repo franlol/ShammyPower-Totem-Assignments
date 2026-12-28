@@ -14,6 +14,8 @@ element, and drops their own from a small bar.
 - The bar has your assigned totems and casts them by click or key. Choosing
   another one there changes only your button, never the assignment. The border says if the
   totem is placed, another one is, or none is. The time left shows on the icon.
+- Two bar styles: Modern, icons with a colored border; and Classic, wide
+  buttons with icon, name and time, filled with the state's color.
 - The same list opens from the bar: with an arrow, on mouse over or with right
   click.
 - Bar settings: elements and their order, direction, size, spacing, place,

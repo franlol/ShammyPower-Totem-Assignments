@@ -30,6 +30,7 @@ local ACCOUNT = { icon = {}, chars = {} }
 ns.defaults = {
     bar = {
         x = 0, y = -180,                     -- offset from the screen center
+        style = "modern",                    -- "modern" (icons) or "classic" (wide colored buttons)
         vertical = false,
         order = { 2, 1, 3, 4 },              -- elements, in the order shown
         elements = { true, true, true, true },
@@ -55,6 +56,12 @@ ns.defaults = {
         key = { show = true, font = "", outline = "OUTLINE", size = 10,
             point = "TOPRIGHT", x = -2, y = -2, color = { r = 0.8, g = 0.8, b = 0.8, a = 1 } },
         keys = {},                           -- [element] = key
+        classic = {
+            width = 160, strength = 60,      -- strength: % of the state color
+            texture = ns.UI.Media("statusbar", "Flaty: Smooth") or "",
+            name = { show = true, font = "", outline = "OUTLINE", size = 12,
+                color = { r = 1, g = 1, b = 1, a = 1 } },
+        },
     },
     list = {
         open = "arrow",                      -- "arrow", "hover" or "right" (click)

@@ -4,8 +4,9 @@
 -- A button has the assigned totem until the player chooses another one there,
 -- with the wheel or the list. That changes only the button: the assigned
 -- totem then shows small in its corner. Left click or its key casts.
--- The border compares what is placed with the assigned totem (with the
--- chosen one when nothing is assigned).
+-- The state color compares what is placed with the assigned totem (with the
+-- chosen one when nothing is assigned). It goes on the icon's border or, in
+-- the classic style, on the whole button: icon, name and time left in a row.
 -- The buttons are secure: what they cast, their size, place and keys change
 -- out of combat only. What changes in combat is applied after it; until then
 -- a small icon in the other corner shows the totem to come.
@@ -16,6 +17,7 @@ local L = ns.L
 local UI = ns.UI
 
 local ARROW = 14   -- thickness of the arrow that opens the list
+local EDGE = 4     -- between a classic button's side and its icon
 local SAMPLE_DURATION, SAMPLE_PASSED = 300, 75
 
 local bar, timeFont
@@ -35,6 +37,8 @@ function ns.PlacedTotem(e)
     return text
 end
 
+local function Classic() return ns.P.bar.style == "classic" end
+
 -- A placed totem's name is followed by its rank
 local function IsTotem(placed, spellID)
     local name = C_Spell.GetSpellName(spellID)
@@ -51,6 +55,7 @@ local function PaintState(b)
     elseif IsTotem(placed, wanted) then color = db.placed
     else color = db.other end
     p.border:SetVertexColor(ns.RGBA(color))
+    b.fill:SetVertexColor(color.r, color.g, color.b, (color.a or 1) * db.classic.strength / 100)
     p.icon:SetDesaturated(db.greyMissing and color ~= db.placed)
 
     local duration = placed and GetTotemDuration(b.element)
@@ -150,7 +155,18 @@ end
 local function CreateButton(e)
     local b = CreateFrame("Button", "ShamyPowerButton" .. e, bar, "SecureActionButtonTemplate")
     b.element = e
-    b.parts = ns.CreateIcon(b)
+    b.fill = b:CreateTexture(nil, "BACKGROUND")
+    b.fill:SetPoint("TOPLEFT", 2, -2)
+    b.fill:SetPoint("BOTTOMRIGHT", -2, 2)
+    b.edge = CreateFrame("Frame", nil, b, "BackdropTemplate")
+    b.edge:SetAllPoints()
+    b.edge:SetBackdrop({ edgeFile = "Interface\\Tooltips\\UI-Tooltip-Border", edgeSize = 8 })
+    b.edge:SetBackdropBorderColor(0.7, 0.7, 0.7, 1)
+    b.face = CreateFrame("Frame", nil, b)
+    b.parts = ns.CreateIcon(b.face)
+    b.label = b.parts.front:CreateFontString(nil, "OVERLAY")
+    b.label:SetJustifyH("LEFT")
+    b.label:SetWordWrap(false)
     b.key = b.parts.front:CreateFontString(nil, "OVERLAY")
     b.next = b.parts.front:CreateTexture(nil, "OVERLAY")
     b.next:SetPoint("BOTTOMLEFT", 2, 2)
@@ -193,10 +209,36 @@ local function ShortKey(key)
     return key
 end
 
+local function ButtonSize()
+    local db = ns.P.bar
+    return Classic() and math.max(db.classic.width, db.size) or db.size, db.size
+end
+
+local function StyleName(b)
+    local db = ns.P.bar
+    local n = db.classic.name
+    ns.StyleText(b.label, n)
+    b.label:ClearAllPoints()
+    b.label:SetPoint("LEFT", b.face, "RIGHT", 6, 0)
+    b.label:SetPoint("RIGHT", b, "RIGHT", db.time.show and -(db.time.size * 2.5 + 6) or -6, 0)
+    b.label:SetText(b.spellID and C_Spell.GetSpellName(b.spellID) or ns.ElementName(b.element))
+    b.label:SetShown(Classic() and n.show)
+end
+
 local function StyleButton(b)
     local db, p = ns.P.bar, b.parts
-    b:SetSize(db.size, db.size)
-    ns.StyleIcon(p, db.size)
+    local classic = Classic()
+    local side = classic and db.size - 2 * EDGE or db.size
+    b:SetSize(ButtonSize())
+    b.face:SetSize(side, side)
+    b.face:ClearAllPoints()
+    b.face:SetPoint("LEFT", classic and EDGE or 0, 0)
+    ns.StyleIcon(p, side)
+    if classic then p.border:Hide() end
+    UI.SetBgTexture(b.fill, db.classic.texture)
+    b.fill:SetShown(classic)
+    b.edge:SetShown(classic)
+    StyleName(b)
     p.cooldown:SetDrawSwipe(db.sweep)
     p.cooldown:SetReverse(db.sweepFills)
 
@@ -207,7 +249,8 @@ local function StyleButton(b)
     p.cooldown:SetCountdownAbbrevThreshold(t.clock and 3600 or 0)
     local text = p.cooldown:GetCountdownFontString()
     text:ClearAllPoints()
-    text:SetPoint(t.point, b, t.point, t.x, t.y)
+    if classic then text:SetPoint("RIGHT", b, "RIGHT", -6, 0)
+    else text:SetPoint(t.point, b, t.point, t.x, t.y) end
 
     local k = db.key
     ns.StyleText(b.key, k)
@@ -215,8 +258,8 @@ local function StyleButton(b)
     b.key:SetPoint(k.point, k.x, k.y)
     b.key:SetText(k.show and db.keys[b.element] and ShortKey(db.keys[b.element]) or "")
 
-    b.next:SetSize(db.size * 0.4, db.size * 0.4)
-    b.assigned:SetSize(db.size * 0.4, db.size * 0.4)
+    b.next:SetSize(side * 0.4, side * 0.4)
+    b.assigned:SetSize(side * 0.4, side * 0.4)
 end
 
 -------------------------------------------------------------------------------
@@ -248,9 +291,10 @@ end
 function ns.BarSize()
     local db = ns.P.bar
     local n = math.max(1, #ShownElements())
-    local long = n * db.size + (n - 1) * db.gap
-    if db.vertical then return db.size, long end
-    return long, db.size
+    local w, h = ButtonSize()
+    local gaps = (n - 1) * db.gap
+    if db.vertical then return w, n * h + gaps end
+    return n * w + gaps, h
 end
 
 function ns.UpdateBar()
@@ -272,6 +316,8 @@ function ns.UpdateBar()
     PaintAlpha()
 
     ns.StyleText(timeFont, db.time)
+    local w, h = ButtonSize()
+    local step = (db.vertical and h or w) + db.gap
     ClearOverrideBindings(bar)
     for _, b in pairs(buttons) do b:Hide() end
     for i, e in ipairs(ShownElements()) do
@@ -279,7 +325,7 @@ function ns.UpdateBar()
         b.spellID = ns.Chosen(e)
         b:SetAttribute("spell", b.spellID)
         if db.keys[e] then SetOverrideBindingClick(bar, false, db.keys[e], b:GetName(), "LeftButton") end
-        local offset = (i - 1) * (db.size + db.gap)
+        local offset = (i - 1) * step
         b:ClearAllPoints()
         if db.vertical then b:SetPoint("TOP", 0, -offset) else b:SetPoint("LEFT", offset, 0) end
         b:SetShown(b.spellID ~= nil or db.empty or ns.WindowShown())
