@@ -3,7 +3,9 @@
 --
 -- A button has the assigned totem until the player chooses another one there,
 -- with the wheel or the list. That changes only the button: the assigned
--- totem then shows small in its corner. Left click or its key casts.
+-- totem then shows small in its corner. Left click casts, on the release so
+-- that a press can become a drag. Its key casts too, through a button of its
+-- own that follows the game's option to cast on the press.
 -- The border compares what is placed with the assigned totem (with the
 -- chosen one when nothing is assigned).
 -- The buttons are secure: what they cast, their size, place and keys change
@@ -155,7 +157,6 @@ end
 -- secure code can move it, and only on a click or a release: a see-through
 -- copy follows the mouse and the bar goes there when the button is let go,
 -- outside the bar's button it was pressed on (inside, it is a click).
--- A click casts when the mouse button is released, and a drag is no click.
 -------------------------------------------------------------------------------
 -- Run by the game on a bar's button. grip: where in the bar it was pressed
 local PRESS = [[
@@ -178,7 +179,10 @@ local RELEASE = [[
     gripX, gripY = nil, nil
 ]]
 
-local ghost   -- the copy: { icons = { [element] = icon }, pressed, gripX, gripY }
+local CATCH_UP = 0.1   -- s: a drag starts some pixels late, and gets them back in this time
+
+local hold    -- runs while the mouse button is down: { pressed (button), gripX, gripY }
+local ghost   -- the copy: { icons = { [element] = icon } }
 
 local function HideHelp()
     GameTooltip:Hide()
@@ -198,6 +202,8 @@ local function StartDrag()
     if InCombatLockdown() then return end
     HideHelp()
     bar.moving = true
+    hold.fromX, hold.fromY = ns.GetGrip(bar)
+    hold.since = GetTime()
 end
 
 local function StopDrag()
@@ -206,29 +212,18 @@ local function StopDrag()
     SavePlace()
 end
 
--- Runs from the press to the release
-local function FollowCursor()
-    if not IsMouseButtonDown("LeftButton") then return ghost:Hide() end
-    if bar.moving then ns.PlaceAtCursor(bar, ghost.gripX, ghost.gripY) end
-    local shown = InCombatLockdown() and not ghost.pressed:IsMouseOver()
-    if shown and ghost:GetAlpha() == 0 then HideHelp() end
-    ghost:SetAlpha(shown and 0.6 or 0)
-    ns.PlaceAtCursor(ghost, ghost.gripX, ghost.gripY)
-end
-
 local function CreateGhost()
     ghost = CreateFrame("Frame", nil, UIParent)
     ghost:Hide()
     ghost:SetFrameStrata("HIGH")
+    ghost:SetAlpha(0.6)
     ghost.icons = {}
     for _, e in ipairs(ns.ELEMENTS) do ghost.icons[e] = ns.CreateIcon(CreateFrame("Frame", nil, ghost)) end
-    ghost:SetScript("OnUpdate", FollowCursor)
 end
 
-local function OnPress(_, name)
+local function ShowGhost()
     if not ghost then CreateGhost() end
-    ghost.pressed = _G[name]
-    ghost.gripX, ghost.gripY = ns.GetGrip(bar)
+    HideHelp()
     ghost:SetSize(bar:GetSize())
     for e, p in pairs(ghost.icons) do
         local b = buttons[e]
@@ -242,8 +237,33 @@ local function OnPress(_, name)
             ns.SetIcon(p, b.spellID)
         end
     end
-    ghost:SetAlpha(0)
     ghost:Show()
+end
+
+local function Follow()
+    if not IsMouseButtonDown("LeftButton") then return hold:Hide() end
+    if bar.moving then
+        local t = math.min(1, (GetTime() - hold.since) / CATCH_UP)
+        ns.PlaceAtCursor(bar, hold.fromX + (hold.gripX - hold.fromX) * t, hold.fromY + (hold.gripY - hold.fromY) * t)
+    elseif InCombatLockdown() and not hold.pressed:IsMouseOver() then
+        if not (ghost and ghost:IsShown()) then ShowGhost() end
+        ns.PlaceAtCursor(ghost, hold.gripX, hold.gripY)
+    elseif ghost then
+        ghost:Hide()
+    end
+end
+
+local function OnPress(_, name)
+    hold.pressed = _G[name]
+    hold.gripX, hold.gripY = ns.GetGrip(bar)
+    hold:Show()
+end
+
+local function CreateHold()
+    hold = CreateFrame("Frame", nil, UIParent)
+    hold:Hide()
+    hold:SetScript("OnUpdate", Follow)
+    hold:SetScript("OnHide", function() if ghost then ghost:Hide() end end)
 end
 
 -- Whether the buttons drag the bar. In combat the drag is the secure one.
@@ -297,10 +317,14 @@ local function CreateButton(e)
     b.assigned:SetPoint("BOTTOMRIGHT", -2, 2)
     b.assigned:Hide()
 
-    b:RegisterForClicks("AnyDown", "AnyUp")
+    b:RegisterForClicks("AnyUp")
+    b:SetAttribute("useOnKeyDown", false)
     b:SetAttribute("type1", "spell")
-    b:HookScript("OnClick", function(_, button, down)
-        if button ~= "RightButton" or down then return end
+    b.caster = CreateFrame("Button", "ShamyPowerKey" .. e, bar, "SecureActionButtonTemplate")
+    b.caster:RegisterForClicks("AnyDown", "AnyUp")
+    b.caster:SetAttribute("type", "spell")
+    b:HookScript("OnClick", function(_, button)
+        if button ~= "RightButton" then return end
         if ns.P.list.open ~= "right" then ns.ToggleBoard()
         elseif MayOpen() then ns.ToggleList(ListFor(b)) end
     end)
@@ -426,7 +450,8 @@ function ns.UpdateBar()
         local b = buttons[e]
         b.spellID = ns.Chosen(e)
         b:SetAttribute("spell", b.spellID)
-        if db.keys[e] then SetOverrideBindingClick(bar, false, db.keys[e], b:GetName(), "LeftButton") end
+        b.caster:SetAttribute("spell", b.spellID)
+        if db.keys[e] then SetOverrideBindingClick(bar, false, db.keys[e], b.caster:GetName(), "LeftButton") end
         local offset = (i - 1) * (db.size + db.gap)
         b:ClearAllPoints()
         if db.vertical then b:SetPoint("TOP", 0, -offset) else b:SetPoint("LEFT", offset, 0) end
@@ -445,6 +470,7 @@ ns.OnLogin(function()
     bar = CreateFrame("Frame", "ShamyPowerBar", UIParent, "SecureHandlerStateTemplate")
     bar:SetClampedToScreen(true)
     bar.OnPress, bar.OnLand = OnPress, SavePlace
+    CreateHold()
     for _, e in ipairs(ns.ELEMENTS) do buttons[e] = CreateButton(e) end
     ns.UpdateBar()
     ns.On("PLAYER_TOTEM_UPDATE", PaintAll)
