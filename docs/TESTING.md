@@ -42,8 +42,8 @@
       both windows open, a click on either changes the two, and so does
       `/shamy lock` or another profile.
 - [ ] Moving: Unlock in the settings' title bar lights up and reads Lock. Drag
-      the bar by a button; it follows the mouse, casts nothing, and the two
-      place sliders follow. A plain click still casts. Locked it doesn't move.
+      the bar by a button; it follows the mouse, stays where it is let go (after
+      `/reload` too), casts nothing, and the two place sliders follow. A plain click still casts. Locked it doesn't move.
 - [ ] Moving in combat, unlocked: press a button, drag off it: a copy follows
       the mouse, and on release the bar is there, with no cast and no "action
       blocked". After combat and `/reload` it is still there.

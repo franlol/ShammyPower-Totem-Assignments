@@ -173,9 +173,10 @@ end
 -------------------------------------------------------------------------------
 -- Moving
 --
--- Out of combat the game moves the bar with the mouse, from the press: from
--- the start of the drag, some pixels later, it would keep that distance. A
--- press that ends with no drag is a click, and the bar goes back to its place.
+-- Out of combat the game moves the bar with the mouse, from the press. Its
+-- drag events don't tell a drag then: the button never leaves the mouse. How
+-- far the bar went does: under DRAG_START it was a click, and the bar goes
+-- back to its place; over it, the button's click casts nothing.
 -- In combat only the game's secure code can move it, and only on a click or
 -- a release: a see-through copy follows the mouse and the bar goes there when
 -- the button is let go, outside the bar's button it was pressed on (inside,
@@ -202,7 +203,9 @@ local RELEASE = [[
     gripX, gripY = nil, nil
 ]]
 
-local hold    -- runs while the mouse button is down in combat: { pressed (button), gripX, gripY }
+local DRAG_START = 4   -- px
+
+local hold    -- runs while the mouse button is down: { pressed (button), gripX, gripY }
 local ghost   -- the copy: { icons = { [element] = icon } }
 
 local function HideHelp()
@@ -226,23 +229,27 @@ end
 
 local function StartMove()
     bar.moving, bar.dragged = true, false
+    bar.fromX, bar.fromY = bar:GetLeft(), bar:GetBottom()
     bar:SetAttribute("live", true)
     bar:StartMoving()
+end
+
+local function CheckDrag()
+    if bar.dragged or math.max(math.abs(bar:GetLeft() - bar.fromX), math.abs(bar:GetBottom() - bar.fromY)) < DRAG_START then
+        return
+    end
+    bar.dragged = true
+    HideHelp()
 end
 
 -- Always out of combat: its start ends the move
 local function StopMove()
     if not bar.moving then return end
+    CheckDrag()
     bar.moving = false
     bar:StopMovingOrSizing()
     bar:SetAttribute("live", nil)
     if bar.dragged then SavePlace() else PlaceBar() end
-end
-
-local function StartDrag()
-    if not bar.moving then return end
-    bar.dragged = true
-    HideHelp()
 end
 
 local function CreateGhost()
@@ -281,6 +288,7 @@ end
 
 local function Follow()
     if not IsMouseButtonDown("LeftButton") then return hold:Hide() end
+    if bar.moving then return CheckDrag() end
     if hold.pressed:IsMouseOver() then
         if ghost then ghost:Hide() end
         return
@@ -292,11 +300,11 @@ local function Follow()
 end
 
 local function OnPress(_, name)
-    if not InCombatLockdown() then return StartMove() end
     local x, y = Cursor()
     hold.pressed = _G[name]
     hold.gripX, hold.gripY = x - bar:GetLeft(), y - bar:GetBottom()
     hold:Show()
+    if not InCombatLockdown() then StartMove() end
 end
 
 local function CreateHold()
@@ -304,16 +312,6 @@ local function CreateHold()
     hold:Hide()
     hold:SetScript("OnUpdate", Follow)
     hold:SetScript("OnHide", function() if ghost then ghost:Hide() end end)
-end
-
--- Whether the buttons drag the bar. Out of combat they are registered for
--- the game's drag, which tells it from a click; in combat, the place of the
--- release does.
-local function SetUnlocked(on)
-    bar:SetAttribute("unlocked", on)
-    for _, b in pairs(buttons) do
-        if on and not inCombat then b:RegisterForDrag("LeftButton") else b:RegisterForDrag() end
-    end
 end
 
 function ns.ToggleLock()
@@ -332,8 +330,6 @@ local function CreateButton(e)
     b.element = e
     b:SetAttribute("_onmousedown", PRESS)
     b:SetAttribute("_onmouseup", RELEASE)
-    b:SetScript("OnDragStart", StartDrag)
-    b:SetScript("OnDragStop", StopMove)
     b:HookScript("OnMouseUp", StopMove)
     b:HookScript("OnHide", StopMove)
     b.parts = ns.CreateIcon(b)
@@ -362,6 +358,14 @@ local function CreateButton(e)
     b:RegisterForClicks("AnyUp")
     b:SetAttribute("useOnKeyDown", false)
     b:SetAttribute("type1", "spell")
+    -- the click that ends a drag casts nothing
+    b:SetScript("PreClick", function()
+        if bar.dragged and not (ns.P.bar.locked or InCombatLockdown()) then b:SetAttribute("type1", nil) end
+    end)
+    b:SetScript("PostClick", function()
+        bar.dragged = false
+        if not InCombatLockdown() then b:SetAttribute("type1", "spell") end
+    end)
     b.caster = CreateFrame("Button", "ShamyPowerKey" .. e, bar, "SecureActionButtonTemplate")
     b.caster:RegisterForClicks("AnyDown", "AnyUp")
     b.caster:SetAttribute("type", "spell")
@@ -477,7 +481,7 @@ function ns.UpdateBar()
     local db = ns.P.bar
     bar:SetSize(ns.BarSize())
     if not bar.moving then PlaceBar() end
-    SetUnlocked(not db.locked)
+    bar:SetAttribute("unlocked", not db.locked)
     RegisterStateDriver(bar, "visibility", Visibility())
     PaintAlpha()
 
@@ -516,7 +520,6 @@ ns.OnLogin(function()
     ns.On("PLAYER_REGEN_DISABLED", function()
         inCombat = true
         StopMove()
-        SetUnlocked(not ns.P.bar.locked)
         if not MayOpen() and ns.ListOwner() then ns.CloseList() end
         PaintAlpha()
         PaintAll()
@@ -525,7 +528,6 @@ ns.OnLogin(function()
         inCombat = false
         PaintAlpha()
         PaintAll()
-        SetUnlocked(not ns.P.bar.locked)
         if stale then ns.UpdateBar() end
     end)
 end)
