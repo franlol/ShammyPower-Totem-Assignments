@@ -1,15 +1,13 @@
 -------------------------------------------------------------------------------
 -- ShamyPower - The bar: the player's totems, one button per element
 --
--- A button has the assigned totem until the player chooses another one there,
--- with the wheel or the list. That changes only the button. Left click casts,
--- on the release so that a press can become a drag. Its key casts too, through
--- a button of its own that follows the game's option to cast on the press.
--- The icon is the button's totem or, by a setting, the one on the ground. With
--- another on the ground, the one of the two that isn't the icon shows small in
--- the corner; else, the assigned one when the player has chosen another.
--- The border compares what is placed with the assigned totem (with the
--- chosen one when nothing is assigned).
+-- A button casts the assigned totem; assigning is done in its own window,
+-- never here. Left click casts, on the release so that a press can become a
+-- drag. Its key casts too, through a button of its own that follows the
+-- game's option to cast on the press.
+-- The icon is the assigned totem or, by a setting, the one on the ground when
+-- it is another; the one of the two that isn't the icon shows small in the
+-- corner. The border compares what is placed with the assigned totem.
 -- The buttons are secure: what they cast, their size, place and keys change
 -- out of combat only. What changes in combat is applied after it; until then
 -- a small icon in the other corner shows the totem to come.
@@ -20,7 +18,6 @@ local _, ns = ...
 local L = ns.L
 local UI = ns.UI
 
-local ARROW = 14   -- thickness of the arrow that opens the list
 local SAMPLE_DURATION, SAMPLE_PASSED = 300, 75
 
 local bar, timeFont
@@ -56,16 +53,15 @@ end
 -- The corners: the totem the button gets after combat, and the one the icon
 -- doesn't show
 local function PaintCorners(b)
-    local chosen, assigned = ns.Chosen(b.element), ns.Assigned(ns.myGUID, b.element)
-    local waits = chosen ~= b.spellID
+    local assigned = ns.Assigned(ns.myGUID, b.element)
+    local waits = assigned ~= b.spellID
     b.next:SetShown(waits)
-    b.next:SetTexture(waits and (chosen and C_Spell.GetSpellTexture(chosen)
+    b.next:SetTexture(waits and (assigned and C_Spell.GetSpellTexture(assigned)
         or "Interface\\RaidFrame\\ReadyCheck-NotReady") or nil)
     local other
-    if b.placedID and b.placedID ~= b.spellID then
+    if ns.P.bar.corner and b.placedID and b.placedID ~= b.spellID then
         other = b.shownID == b.placedID and b.spellID or b.placedID
-    elseif assigned ~= chosen then other = assigned end
-    if not ns.P.bar.corner then other = nil end
+    end
     b.other:SetShown(other ~= nil)
     b.other:SetTexture(other and C_Spell.GetSpellTexture(other) or nil)
 end
@@ -77,11 +73,11 @@ local function PaintState(b)
     b.shownID = db.shows == "placed" and b.placedID or b.spellID or b.placedID
     ns.SetIcon(p, b.shownID)
     PaintCorners(b)
-    local wanted = ns.Assigned(ns.myGUID, b.element) or b.spellID
+    local assigned = ns.Assigned(ns.myGUID, b.element)
     local color
-    if not wanted then color = db.unassigned
+    if not assigned then color = db.unassigned
     elseif not placed then color = db.missing
-    elseif IsTotem(placed, wanted) then color = db.placed
+    elseif IsTotem(placed, assigned) then color = db.placed
     else color = db.other end
     p.border:SetVertexColor(ns.RGBA(color))
     p.icon:SetDesaturated(not placed and db.greyMissing or color == db.other and db.greyOther)
@@ -105,67 +101,13 @@ local function PaintAlpha()
 end
 
 -------------------------------------------------------------------------------
--- The list, and the arrow that opens it
--------------------------------------------------------------------------------
-local function Side()
-    return ns.P.bar.vertical and ns.P.list.sideV or ns.P.list.sideH
-end
-
-local function ListFor(b)
-    local db = ns.P.list
-    return { owner = b, guid = ns.myGUID, element = b.element, side = Side(),
-        size = db.size, gap = db.gap, line = db.line, hover = db.open == "hover",
-        offset = db.open == "arrow" and ARROW or 0,
-        may = function() return true end,
-        none = function() return not ns.Assigned(ns.myGUID, b.element) end,
-        pick = function(spellID) ns.Choose(b.element, spellID) end }
-end
-
-local function MayOpen() return ns.P.list.combat or not inCombat end
-
-local arrows = {}   -- [side] = button
-local arrow         -- the one that shows
-
-local ARROW_PLACE = {
-    UP = { "BOTTOM", "TOP" }, DOWN = { "TOP", "BOTTOM" },
-    LEFT = { "RIGHT", "LEFT" }, RIGHT = { "LEFT", "RIGHT" },
-}
-
-local function CreateArrow(side)
-    local a = UI.IconButton(UIParent, side:lower(), ARROW, function(self) ns.ToggleList(ListFor(self.owner)) end)
-    a:SetFrameStrata("HIGH")
-    a:SetClampedToScreen(true)
-    a:SetScript("OnUpdate", function(self)
-        if self:IsMouseOver() or self.owner:IsMouseOver() or ns.ListOwner() == self.owner then return end
-        self:Hide()
-    end)
-    arrows[side] = a
-    return a
-end
-
-local function ShowArrow(b)
-    local side = Side()
-    if arrow then arrow:Hide() end
-    arrow = arrows[side] or CreateArrow(side)
-    arrow.owner = b
-    if ns.P.bar.vertical then arrow:SetSize(ARROW, b:GetHeight()) else arrow:SetSize(b:GetWidth(), ARROW) end
-    arrow:ClearAllPoints()
-    arrow:SetPoint(ARROW_PLACE[side][1], b, ARROW_PLACE[side][2])
-    arrow:Show()
-end
-
--------------------------------------------------------------------------------
 -- Buttons
 -------------------------------------------------------------------------------
 local function ShowTooltip(b)
     if not ns.P.bar.tooltip then return end
-    local chosen, assigned = ns.Chosen(b.element), ns.Assigned(ns.myGUID, b.element)
-    ns.SetTotemTooltip(b, ns.myGUID, b.element, chosen)
+    ns.SetTotemTooltip(b, ns.myGUID, b.element, ns.Assigned(ns.myGUID, b.element))
     if b.placedID and b.placedID ~= b.spellID then
         GameTooltip:AddLine(L["On the ground: %s"]:format(C_Spell.GetSpellName(b.placedID)), 1, 0.8, 0.1)
-    end
-    if assigned and assigned ~= chosen then
-        GameTooltip:AddLine(L["Assigned: %s"]:format(C_Spell.GetSpellName(assigned)), 1, 0.8, 0.1)
     end
     GameTooltip:Show()
 end
@@ -208,12 +150,6 @@ local DRAG_START = 4   -- px
 local hold    -- runs while the mouse button is down: { pressed (button), gripX, gripY }
 local ghost   -- the copy: { icons = { [element] = icon } }
 
-local function HideHelp()
-    GameTooltip:Hide()
-    ns.CloseList()
-    if arrow then arrow:Hide() end
-end
-
 local function PlaceBar()
     bar:ClearAllPoints()
     bar:SetPoint("CENTER", UIParent, "CENTER", ns.P.bar.x, ns.P.bar.y)
@@ -239,7 +175,7 @@ local function CheckDrag()
         return
     end
     bar.dragged = true
-    HideHelp()
+    GameTooltip:Hide()
 end
 
 -- Always out of combat: its start ends the move
@@ -263,7 +199,7 @@ end
 
 local function ShowGhost()
     if not ghost then CreateGhost() end
-    HideHelp()
+    GameTooltip:Hide()
     ghost:SetSize(bar:GetSize())
     for e, p in pairs(ghost.icons) do
         local b = buttons[e]
@@ -370,21 +306,9 @@ local function CreateButton(e)
     b.caster:RegisterForClicks("AnyDown", "AnyUp")
     b.caster:SetAttribute("type", "spell")
     b:HookScript("OnClick", function(_, button)
-        if button ~= "RightButton" then return end
-        if ns.P.list.open ~= "right" then ns.ToggleBoard()
-        elseif MayOpen() then ns.ToggleList(ListFor(b)) end
+        if button == "RightButton" then ns.ToggleBoard() end
     end)
-    b:EnableMouseWheel(true)
-    b:SetScript("OnMouseWheel", function(_, delta)
-        ns.CycleChoice(e, -delta)
-        ShowTooltip(b)
-    end)
-    b:SetScript("OnEnter", function()
-        ShowTooltip(b)
-        if not MayOpen() or ns.ListOwner() == b then return end
-        if ns.P.list.open == "hover" then ns.OpenList(ListFor(b))
-        elseif ns.P.list.open == "arrow" then ShowArrow(b) end
-    end)
+    b:SetScript("OnEnter", function() ShowTooltip(b) end)
     b:SetScript("OnLeave", function() GameTooltip:Hide() end)
     return b
 end
@@ -492,7 +416,7 @@ function ns.UpdateBar()
     end
     for i, e in ipairs(ShownElements()) do
         local b = buttons[e]
-        b.spellID = ns.Chosen(e)
+        b.spellID = ns.Assigned(ns.myGUID, e)
         b:SetAttribute("spell", b.spellID)
         b.caster:SetAttribute("spell", b.spellID)
         if db.keys[e] then SetOverrideBindingClick(bar, false, db.keys[e], b.caster:GetName(), "LeftButton") end
@@ -520,7 +444,6 @@ ns.OnLogin(function()
     ns.On("PLAYER_REGEN_DISABLED", function()
         inCombat = true
         StopMove()
-        if not MayOpen() and ns.ListOwner() then ns.CloseList() end
         PaintAlpha()
         PaintAll()
     end)

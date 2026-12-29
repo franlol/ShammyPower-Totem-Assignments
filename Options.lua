@@ -5,7 +5,7 @@
 --   Visibility  : when the bar shows, its opacity
 --   Look        : the icons, and what a button looks like in each state
 --   Texts       : time left and key
---   Controls    : a key per element, the tooltip, the totem list
+--   Controls    : a key per element, the tooltip
 --   Notice      : the text that says who changed the player's totems
 --   General     : minimap button, language
 --   Profiles    : the bar's settings, export / import
@@ -34,7 +34,6 @@ function ns.StylingBar() return ns.WindowShown() and BAR_PAGES[win.current] or f
 
 local function Apply()
     ns.UpdateBar()
-    ns.RefreshList()
     ns.RefreshNotice()
 end
 
@@ -47,7 +46,6 @@ local function Field(where, key)
     end
 end
 local function Bar() return ns.P.bar end
-local function List() return ns.P.list end
 local function Notice() return ns.P.notice end
 
 local function Percent(v) return v .. "%" end
@@ -192,7 +190,7 @@ local function BuildLook(container)
     card:Add(UI.Check(card, L["Icon in grey"], g, s, { tip = L["Off: the icon keeps its color."] }))
     g, s = Field(Bar, "corner")
     card:Add(UI.Check(card, L["The other one in the corner"], g, s,
-        { tip = L["Small, the totem the icon doesn't show. Also the assigned one while you have chosen another on the bar."] }))
+        { tip = L["Small, the totem the icon doesn't show."] }))
 
     State(L["Nothing placed"], "missing", L["You have no totem of that element on the ground."])
     g, s = Field(Bar, "greyMissing")
@@ -272,34 +270,10 @@ local function BuildControls(container)
         end, { tip = L["Casts the totem on this element's button. It replaces what the key does in the game."] }))
     end
 
-    card = page:Add(1, UI.Card(page.content, L["Mouse"]))
+    card = page:Add(2, UI.Card(page.content, L["Mouse"]))
     g, s = Field(Bar, "tooltip")
     card:Add(UI.Check(card, L["Tooltips"], g, s, { tip = L["The totem's description when the mouse is over its button."] }))
 
-    card = page:Add(2, UI.Card(page.content, L["Totem list"]))
-    g, s = Field(List, "open")
-    card:Add(UI.Segmented(card, L["Opens with"],
-        { { "arrow", L["Arrow"] }, { "hover", L["Mouse over"] }, { "right", L["Right click"] } }, g, s,
-        { tip = L["Arrow: a small arrow shows beside the button under the mouse. With the first two, right click opens the assignments."] }))
-    local function Vertical() return ns.P.bar.vertical end
-    local function Horizontal() return not ns.P.bar.vertical end
-    local sideTip = L["The side of the button where the list comes out."]
-    g, s = Field(List, "sideH")
-    card:Add(UI.Segmented(card, L["Opens toward"], { { "UP", L["Up"] }, { "DOWN", L["Down"] } }, g, s,
-        { showIf = Horizontal, tip = sideTip }))
-    g, s = Field(List, "sideV")
-    card:Add(UI.Segmented(card, L["Opens toward"], { { "LEFT", L["Left"] }, { "RIGHT", L["Right"] } }, g, s,
-        { showIf = Vertical, tip = sideTip }))
-    g, s = Field(List, "combat")
-    card:Add(UI.Check(card, L["Opens in combat"], g, s,
-        { tip = L["A totem picked in combat goes on the button when combat ends. Until then it shows in its corner."] }))
-    card:Add(UI.Separator(card))
-    g, s = Field(List, "size")
-    card:Add(UI.Slider(card, L["Icon size"], 16, 64, 1, g, s, { format = UI.px, tip = L["The side of each totem in the list."] }))
-    g, s = Field(List, "gap")
-    card:Add(UI.Slider(card, L["Spacing"], 0, 20, 1, g, s, { format = UI.px, tip = L["The space between the totems of the list."] }))
-    g, s = Field(List, "line")
-    card:Add(UI.Slider(card, L["Totems per line"], 1, 12, 1, g, s, { tip = L["After this many, the list goes on in another line."] }))
     page:Layout()
 end
 
@@ -408,7 +382,6 @@ function Build()
         width = 760, height = 580, navWidth = 120 })
     win:HookScript("OnShow", Apply)
     win:HookScript("OnHide", function()
-        ns.CloseList()
         Apply()
     end)
     win:AddHeaderButton(L["Assignments"], ns.ToggleBoard)

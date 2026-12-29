@@ -4,14 +4,12 @@
 -- ShamyPowerDB = {
 --     language = "enUS" | "esES",
 --     icon     = LibDBIcon's saved state,
---     chars    = { [guid] = { assigned = { [element] = spellID },
---                            choice = { [element] = spellID }, free = bool } },
+--     chars    = { [guid] = { assigned = { [element] = spellID }, free = bool } },
 --     board    = { x, y }: where the assignments window is (its top center),
 --     boardStyle = "modern" | "classic",
 --     profiles, profileOf = LibFlatyUI's profile store: how the bar looks
 -- }
--- ns.P is the profile in use: { bar = {...}, list = {...}, notice = {...} },
--- see ns.defaults.
+-- ns.P is the profile in use: { bar = {...}, notice = {...} }, see ns.defaults.
 -------------------------------------------------------------------------------
 
 local ADDON, ns = ...
@@ -61,12 +59,6 @@ ns.defaults = {
         key = { show = true, font = "", outline = "OUTLINE", size = 10,
             point = "TOPRIGHT", x = -2, y = -2, color = { r = 0.8, g = 0.8, b = 0.8, a = 1 } },
         keys = {},                           -- [element] = key
-    },
-    list = {
-        open = "arrow",                      -- "arrow", "hover" or "right" (click)
-        combat = true,
-        sideH = "UP", sideV = "RIGHT",       -- where it opens, by the bar's direction
-        size = 32, gap = 2, line = 12,
     },
     notice = {                               -- who changed the player's totems
         show = true, combat = true, flash = true,

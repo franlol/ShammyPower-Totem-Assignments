@@ -1,11 +1,10 @@
 -------------------------------------------------------------------------------
--- ShamyPower - The list: every totem of an element a shaman knows, beside
--- the button it opens from. A click picks it; the first place can be none.
--- Icons alone, or with a width: icon, name and who else has it.
+-- ShamyPower - The list: every totem of an element a shaman knows, under the
+-- cell of the assignments window it opens from, with who else has each. A
+-- click assigns it; the first place is none.
 --
--- One list for the bar and the window, open for one button at a time. It
--- casts nothing, so it is a plain frame and works in combat too. It closes on
--- a pick, on a click outside and, opened by hovering, when the mouse leaves.
+-- One list, open for one cell at a time. It closes on a pick and on a click
+-- outside.
 -------------------------------------------------------------------------------
 
 local _, ns = ...
@@ -14,20 +13,11 @@ local UI = ns.UI
 local T = UI.theme
 
 local PAD = 4
-local LEAVE_TIME = 0.25   -- the mouse can cross the gap to the list
-
--- How the list sits for each side: its anchor, the button's, the direction
--- to it, the way a line of icons goes and the way the next line goes
-local SIDES = {
-    UP    = { "BOTTOM", "TOP",    0,  1, line = {  0,  1 }, next = { 1, 0 }, start = "BOTTOMLEFT" },
-    DOWN  = { "TOP",    "BOTTOM", 0, -1, line = {  0, -1 }, next = { 1, 0 }, start = "TOPLEFT" },
-    RIGHT = { "LEFT",   "RIGHT",  1,  0, line = {  1,  0 }, next = { 0, -1 }, start = "TOPLEFT" },
-    LEFT  = { "RIGHT",  "LEFT",  -1,  0, line = { -1,  0 }, next = { 0, -1 }, start = "TOPRIGHT" },
-}
+local GAP = 2
 
 local list
 local items = {}
-local open   -- { owner, guid, element, side, size, width, gap, line, offset, hover, may, none, pick }
+local open   -- { owner, guid, element, size, width, offset, classic }
 
 function ns.CloseList()
     if open then
@@ -36,18 +26,11 @@ function ns.CloseList()
     end
 end
 
--- The button the list is open for
+-- The cell the list is open for
 function ns.ListOwner() return open and open.owner end
 
-local function Watch(self, elapsed)
-    if not open.owner:IsVisible() then return ns.CloseList() end
-    if not open.hover then return end
-    if self:IsMouseOver() or open.owner:IsMouseOver() then
-        self.away = 0
-    else
-        self.away = self.away + elapsed
-        if self.away > LEAVE_TIME then ns.CloseList() end
-    end
+local function Watch()
+    if not open.owner:IsVisible() then ns.CloseList() end
 end
 
 local function CreateItem(i)
@@ -73,7 +56,7 @@ local function CreateItem(i)
         local o = open
         GameTooltip:Hide()
         ns.CloseList()
-        o.pick(b.spellID)
+        ns.Assign(o.guid, o.element, b.spellID)
     end)
     b:SetScript("OnEnter", function()
         light:Show()
@@ -114,9 +97,6 @@ local function PaintItem(b, assigned)
 end
 
 local function PaintName(b)
-    b.name:SetShown(open.width ~= nil)
-    b.who:SetShown(open.width ~= nil)
-    if not open.width then return end
     local who = b.spellID and table.concat(ns.OthersWith(open.guid, open.element, b.spellID), ", ") or ""
     b.name:SetText(b.spellID and C_Spell.GetSpellName(b.spellID) or L["No totem"])
     b.name:SetTextColor(unpack(b.spellID and T.text or T.muted))
@@ -129,50 +109,36 @@ end
 -- Fills the open list again: what a shaman knows or has can change
 function ns.RefreshList()
     if not open then return end
-    if not open.may() then return ns.CloseList() end
+    if not ns.CanAssign(open.guid) then return ns.CloseList() end
     local known = ns.GetState(open.guid).known[open.element]
     local assigned = ns.Assigned(open.guid, open.element)
-    local side, size = SIDES[open.side], open.size
-    local width = open.width or size
-    local first = open.none() and 0 or 1
-    local count = #known + 1 - first
-    for i = 1, count do
+    local size, width = open.size, open.width
+    for i = 1, #known + 1 do
         local b = items[i] or CreateItem(i)
-        b.spellID = known[i - 1 + first]
+        b.spellID = known[i - 1]
         b:SetSize(width, size)
         b.face:SetSize(size, size)
         ns.StyleIcon(b.parts, size)
-        UI.SetShapeMask(b.light, UI.Rounded(open.width and 0 or ns.P.bar.corners))
         ns.SetIcon(b.parts, b.spellID)
         b.none:SetText(b.spellID and "" or "x")
         PaintItem(b, assigned)
         PaintName(b)
-        local along, across = (i - 1) % open.line, math.floor((i - 1) / open.line)
-        local x = (side.line[1] * along + side.next[1] * across) * (width + open.gap)
-        local y = (side.line[2] * along + side.next[2] * across) * (size + open.gap)
         b:ClearAllPoints()
-        b:SetPoint(side.start, x + (side.start:find("LEFT") and PAD or -PAD),
-            y + (side.start:find("TOP") and -PAD or PAD))
+        b:SetPoint("TOPLEFT", PAD, -PAD - (i - 1) * (size + GAP))
         b:Show()
     end
-    for i = count + 1, #items do items[i]:Hide() end
-
-    local along, across = math.min(count, open.line), math.ceil(count / open.line)
-    if side.line[1] == 0 then along, across = across, along end   -- columns, rows
-    list:SetSize(along * (width + open.gap) - open.gap + 2 * PAD, across * (size + open.gap) - open.gap + 2 * PAD)
+    for i = #known + 2, #items do items[i]:Hide() end
+    list:SetSize(width + 2 * PAD, (#known + 1) * (size + GAP) - GAP + 2 * PAD)
     list:ClearAllPoints()
-    list:SetPoint(side[1], open.owner, side[2], side[3] * open.offset, side[4] * open.offset)
+    list:SetPoint("TOP", open.owner, "BOTTOM", 0, -open.offset)
 end
 
--- opts: owner, guid, element, side, size, width (nil: icons alone), gap,
--- line (totems per line), offset (from the owner), hover (closes when the mouse leaves), may()
--- (whether the player can pick), none() (whether no totem is a choice),
--- pick(spellID or nil), classic (the frame in the classic style)
+-- opts: owner, guid, element, size (of an icon), width, offset (from the
+-- owner), classic (the frame in the classic style)
 function ns.OpenList(opts)
-    if not opts.may() then return end
+    if not ns.CanAssign(opts.guid) then return end
     if not list then CreateList() end
     open = opts
-    list.away = 0
     if opts.classic then ns.ClassicBackdrop(list, 0.9) else UI.Backdrop(list, T.window, T.windowBorder) end
     ns.RefreshList()
     list:Show()

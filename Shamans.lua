@@ -128,12 +128,10 @@ function ns.CanAssign(guid)
     return ns.MayAssign(ns.myGUID, guid)
 end
 
--- A new assignment also takes the place of what the player had chosen
 function ns.SetAssigned(author, guid, e, spellID)
     local old = ns.Assigned(guid, e)
     State(guid).assigned[e] = spellID
     if guid ~= ns.myGUID then return end
-    ns.db.chars[guid].choice[e] = nil
     local new = ns.Assigned(guid, e)
     if author ~= guid and new ~= old then ns.NoticeChange(author, e, old, new) end
 end
@@ -162,17 +160,15 @@ function ns.ClearAll()
     ns.SendClear()
 end
 
--- The totem after (dir 1) or before (-1) another in a list; with none, no
--- totem is one of the steps
-local function Step(list, spellID, dir, none)
-    local i = IndexOf(list, spellID) or 0
-    if none then return list[(i + dir) % (#list + 1)] end
-    return list[(i - 1 + dir) % #list + 1]
+-- The totem after (dir 1) or before (-1) another in a list; no totem is one
+-- of the steps
+local function Step(list, spellID, dir)
+    return list[((IndexOf(list, spellID) or 0) + dir) % (#list + 1)]
 end
 
 function ns.Cycle(guid, e, dir)
     if not ns.CanAssign(guid) then return end
-    ns.Assign(guid, e, Step(states[guid].known[e], states[guid].assigned[e], dir, true))
+    ns.Assign(guid, e, Step(states[guid].known[e], states[guid].assigned[e], dir))
 end
 
 -- Names of the other shamans in a shaman's subgroup who are assigned a totem
@@ -212,26 +208,6 @@ function ns.SetFree(on)
     ns.Refresh()
 end
 
--- The totem on the player's bar: the one they chose there, else the assigned
--- one. Choosing never changes the assignment and is not sent to anyone.
-function ns.Chosen(e)
-    local known = states[ns.myGUID].known[e]
-    return known[IndexOf(known, ns.db.chars[ns.myGUID].choice[e])] or ns.Assigned(ns.myGUID, e)
-end
-
--- The assigned totem, or none, ends the choice
-function ns.Choose(e, spellID)
-    if spellID == ns.Assigned(ns.myGUID, e) then spellID = nil end
-    ns.db.chars[ns.myGUID].choice[e] = spellID
-    ns.Refresh()
-end
-
-function ns.CycleChoice(e, dir)
-    local known = states[ns.myGUID].known[e]
-    if #known == 0 then return end
-    ns.Choose(e, Step(known, ns.Chosen(e), dir, not ns.Assigned(ns.myGUID, e)))
-end
-
 local function ScanKnown()
     local st = states[ns.myGUID]
     local changed = false
@@ -251,7 +227,6 @@ ns.OnLogin(function()
     if not ns.isShaman then return end
     local chars = ns.db.chars
     local mine = chars[ns.myGUID] or { assigned = {}, free = false }
-    mine.choice = mine.choice or {}
     chars[ns.myGUID] = mine
     local st = State(ns.myGUID)
     st.assigned = mine.assigned   -- the saved table itself: every change is kept

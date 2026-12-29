@@ -4,9 +4,8 @@
 
 - [ ] No error at login. `/shamy check`: messages registered, and the number
       of totems known per element is right.
-- [ ] Mouse over a bar button: the arrow shows. Click it: every totem of the
-      element is in the list. A pick goes on the button and closes the list.
-- [ ] The list with Mouse over and with Right click; toward each side.
+- [ ] Right click on a bar button opens the assignments. The wheel over the bar
+      moves the camera, and changes no totem.
 - [ ] Left click casts the totem on the release, never on the press, with the
       game's "cast on key down" on and off. The border turns green, the time runs.
 - [ ] Another totem of that element, from the spellbook: yellow, and the button
@@ -14,11 +13,8 @@
       totem: red, and grey with Nothing placed > "Icon in grey". The three settings of
       Look > By state > Another totem placed change it at once.
 - [ ] The same in combat. No "action blocked" message.
-- [ ] With a totem assigned in `/shamy`, pick another on the bar: the table
-      keeps the assignment, the assigned one shows in the button's right
-      corner, and placing yours gives a yellow border.
-- [ ] Picking the assigned one again, or a new assignment, clears the corner.
-- [ ] A pick in combat shows in the button's corner and applies after it.
+- [ ] An assignment changed in combat shows in the button's left corner and
+      applies after it.
 - [ ] A key set on the Controls page casts (on the press if the game's option
       says so), and shows on the button.
 - [ ] `/reload` keeps assignments and settings. Language switch works.
@@ -74,7 +70,7 @@
 - [ ] The leader picks a totem for the other: it changes on their bar.
 - [ ] A totem the other shaman of the subgroup has is yellow in the list.
 - [ ] Without lead nobody changes a cell, not even their own, unless that
-      shaman has "Anyone can assign them" on; the bar's list still works.
+      shaman has "Anyone can assign them" on.
 - [ ] A shaman without the addon shows as "no addon".
 - [ ] A non-shaman leader can assign, and has no bar.
 - [ ] Raid boss: the borders and times keep working.

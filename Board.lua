@@ -58,11 +58,7 @@ end
 local function OpenList(c)
     local guid, e = c.row.guid, c.element
     local look = style.list
-    ns.ToggleList({ owner = c, guid = guid, element = e, side = "DOWN",
-        size = look.size, width = look.width, gap = 2, line = 12, offset = look.offset, classic = look.classic,
-        may = function() return ns.CanAssign(guid) end,
-        none = function() return true end,
-        pick = function(spellID) ns.Assign(guid, e, spellID) end })
+    ns.ToggleList({ owner = c, guid = guid, element = e,         size = look.size, width = look.width, offset = look.offset, classic = look.classic })
 end
 
 local function CreateCell(row, e)
