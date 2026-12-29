@@ -379,7 +379,7 @@ end
 -- Window
 -------------------------------------------------------------------------------
 function Build()
-    win = UI.Window({ name = "ShammyPowerWindow", title = "ShammyPower", version = ns.version,
+    win = UI.Window({ name = "ShammyPowerTAWindow", title = "ShammyPower", version = ns.version,
         width = 760, height = 580, navWidth = 120 })
     win:HookScript("OnShow", Apply)
     win:HookScript("OnHide", function()
@@ -424,7 +424,7 @@ end
 ns.OnLogin(function()
     NameClick()
     minimapButton = UI.MinimapButton({
-        name = ADDON, version = ns.version,
+        name = ADDON, title = "ShammyPower", version = ns.version,
         icon = "Interface\\Icons\\Spell_Nature_StoneSkinTotem",
         db = ns.db.icon,
         onClick = ns.ToggleBoard,

@@ -254,7 +254,7 @@ end
 local function Build()
     wipe(rows)
     style = ns.boardStyles[ns.db.boardStyle] or ns.boardStyles.modern
-    win = style.CreateWindow("ShammyPowerBoard", Width())
+    win = style.CreateWindow("ShammyPowerTABoard", Width())
     for i, e in ipairs(ns.ELEMENTS) do style.CreateTitle(win, e, ColumnX(i)) end
     win.empty:SetText(L["No shamans in your group."])
     win.empty:SetPoint("TOP", 0, -style.top - style.titleHeight - 24)

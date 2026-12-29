@@ -73,7 +73,7 @@ local function CreateItem(i)
 end
 
 local function CreateList()
-    list = CreateFrame("Frame", "ShammyPowerList", UIParent, "BackdropTemplate")
+    list = CreateFrame("Frame", "ShammyPowerTAList", UIParent, "BackdropTemplate")
     list:Hide()
     list:SetFrameStrata("FULLSCREEN_DIALOG")
     list:SetClampedToScreen(true)

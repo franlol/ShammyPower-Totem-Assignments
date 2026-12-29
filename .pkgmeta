@@ -1,4 +1,4 @@
-package-as: ShammyPower
+package-as: ShammyPowerTotemAssignments
 
 externals:
   Libs/LibStub: https://repos.curseforge.com/wow/libstub/trunk

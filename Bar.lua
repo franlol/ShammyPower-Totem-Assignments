@@ -261,7 +261,7 @@ end
 -- A button
 -------------------------------------------------------------------------------
 local function CreateButton(e)
-    local b = CreateFrame("Button", "ShammyPowerButton" .. e, bar,
+    local b = CreateFrame("Button", "ShammyPowerTAButton" .. e, bar,
         "SecureActionButtonTemplate, SecureHandlerMouseUpDownTemplate")
     b.element = e
     b:SetAttribute("_onmousedown", PRESS)
@@ -302,7 +302,7 @@ local function CreateButton(e)
         bar.dragged = false
         if not InCombatLockdown() then b:SetAttribute("type1", "spell") end
     end)
-    b.caster = CreateFrame("Button", "ShammyPowerKey" .. e, bar, "SecureActionButtonTemplate")
+    b.caster = CreateFrame("Button", "ShammyPowerTAKey" .. e, bar, "SecureActionButtonTemplate")
     b.caster:RegisterForClicks("AnyDown", "AnyUp")
     b.caster:SetAttribute("type", "spell")
     b:HookScript("OnClick", function(_, button)
@@ -336,7 +336,7 @@ local function StyleButton(b)
     -- the game writes the time left: it is secret in combat
     local t = db.time
     p.cooldown:SetHideCountdownNumbers(not t.show)
-    p.cooldown:SetCountdownFont("ShammyPowerTimeFont")
+    p.cooldown:SetCountdownFont("ShammyPowerTATimeFont")
     p.cooldown:SetCountdownAbbrevThreshold(t.clock and 3600 or 0)
     local text = p.cooldown:GetCountdownFontString()
     text:ClearAllPoints()
@@ -432,8 +432,8 @@ end
 ns.OnLogin(function()
     if not ns.isShaman then return end
     inCombat = InCombatLockdown()
-    timeFont = CreateFont("ShammyPowerTimeFont")
-    bar = CreateFrame("Frame", "ShammyPowerBar", UIParent, "SecureHandlerStateTemplate")
+    timeFont = CreateFont("ShammyPowerTATimeFont")
+    bar = CreateFrame("Frame", "ShammyPowerTABar", UIParent, "SecureHandlerStateTemplate")
     bar:SetMovable(true)
     bar:SetClampedToScreen(true)
     bar.OnPress, bar.OnLand = OnPress, SavePlace

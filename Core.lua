@@ -1,7 +1,7 @@
 -------------------------------------------------------------------------------
 -- ShammyPower - Settings, events, slash command
 --
--- ShammyPowerDB = {
+-- ShammyPowerTADB = {
 --     language = "enUS" | "esES",
 --     icon     = LibDBIcon's saved state,
 --     chars    = { [guid] = { assigned = { [element] = spellID }, free = bool } },
@@ -107,8 +107,8 @@ function ns.OnLogin(fn) starts[#starts + 1] = fn end
 
 ns.On("ADDON_LOADED", function(_, name)
     if name ~= ADDON then return end
-    ShammyPowerDB = ShammyPowerDB or {}
-    ns.db = ShammyPowerDB
+    ShammyPowerTADB = ShammyPowerTADB or {}
+    ns.db = ShammyPowerTADB
     Fill(ns.db, ACCOUNT)
     ns.SetLanguage(ns.db.language or "enUS")
 end)
@@ -139,9 +139,10 @@ end
 -- /shammy: the assignments. "config": the settings. "lock": locks or unlocks
 -- the bar. "check": a plain-words self-check.
 -------------------------------------------------------------------------------
-SLASH_SHAMMYPOWER1 = "/shammypower"
-SLASH_SHAMMYPOWER2 = "/shammy"
-SlashCmdList.SHAMMYPOWER = function(msg)
+SLASH_SHAMMYPOWERTA1 = "/shammypower"
+SLASH_SHAMMYPOWERTA2 = "/shammy"
+SLASH_SHAMMYPOWERTA3 = "/spta"
+SlashCmdList.SHAMMYPOWERTA = function(msg)
     msg = strtrim(msg or ""):lower()
     if msg == "check" then return ns.Check() end
     if msg == "config" then return ns.ToggleSettings() end
@@ -152,7 +153,7 @@ SlashCmdList.SHAMMYPOWER = function(msg)
     ns.ToggleBoard()
 end
 
-function ShammyPower_OnCompartmentClick()
+function ShammyPowerTA_OnCompartmentClick()
     ns.ToggleBoard()
 end
 

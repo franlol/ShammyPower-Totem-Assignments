@@ -7,8 +7,8 @@
 ## X-License: MIT
 ## Version: @project-version@
 ## IconTexture: Interface\Icons\Spell_Nature_StoneSkinTotem
-## SavedVariables: ShammyPowerDB
-## AddonCompartmentFunc: ShammyPower_OnCompartmentClick
+## SavedVariables: ShammyPowerTADB
+## AddonCompartmentFunc: ShammyPowerTA_OnCompartmentClick
 
 Libs\LibStub\LibStub.lua
 Libs\CallbackHandler-1.0\CallbackHandler-1.0.lua

@@ -18,7 +18,7 @@
 local _, ns = ...
 local L = ns.L
 
-local PREFIX = "ShammyPower"
+local PREFIX = "ShammyPowerTA"
 local DELAY = 0.5   -- changes in this time go out together
 local RETRY = 2
 
