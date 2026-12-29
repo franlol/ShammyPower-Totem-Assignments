@@ -303,6 +303,8 @@ local function BuildControls(container)
     page:Layout()
 end
 
+local TILE_W, TILE_H = 250, 50
+
 local function BuildNotice(container)
     local page = UI.Page(container, 2)
     local g, s
@@ -310,7 +312,19 @@ local function BuildNotice(container)
     local function Free() return ns.P.notice.place == "FREE" end
     local function ByBar() return not Free() end
 
-    local card = page:Add(1, UI.Card(page.content, L["Notice"]))
+    -- one under another, wide enough to read them
+    local card = page:Add(1, UI.Card(page.content, L["Style"]))
+    for _, style in ipairs(ns.noticeStyles) do
+        card:Add(UI.Tiles(card, nil, { { style[1], L[style[2]] } }, function() return ns.P.notice.style end, function(key)
+            local db = ns.P.notice
+            db.style, db.icon, db.size = key, style.icon, style.size
+            Apply()
+        end, { width = TILE_W, height = TILE_H, enableIf = On, tip = L[style.tip],
+            draw = function(holder, key) ns.DrawNoticeSample(holder, key, TILE_W - 16, TILE_H - 8) end }))
+    end
+    card:Add(UI.Buttons(card, { { L["Try it"], ns.TryNotice, "accent" } }, { enableIf = On }))
+
+    card = page:Add(2, UI.Card(page.content, L["Notice"]))
     g, s = Field(Notice, "show")
     card:Add(UI.Check(card, L["Show"], g, s,
         { tip = L["Says who changed your totems, and from which to which. Your own changes don't show."] }))
@@ -329,9 +343,8 @@ local function BuildNotice(container)
     card:Add(UI.Separator(card))
     g, s = Field(Notice, "flash")
     card:Add(UI.Check(card, L["Light up the button"], g, s, { tip = L["The bar's button of the changed totem flashes twice, with or without the text."] }))
-    card:Add(UI.Buttons(card, { { L["Try it"], ns.TryNotice, "accent" } }, { enableIf = On }))
 
-    card = page:Add(1, UI.Card(page.content, L["Position"]))
+    card = page:Add(2, UI.Card(page.content, L["Position"]))
     g, s = Field(Notice, "place")
     card:Add(UI.Dropdown(card, L["Position"], { { "TOP", L["Above the bar"] }, { "BOTTOM", L["Below the bar"] },
         { "LEFT", L["Left of the bar"] }, { "RIGHT", L["Right of the bar"] }, { "FREE", L["Anywhere"] } }, g, s,
@@ -341,13 +354,9 @@ local function BuildNotice(container)
         { showIf = ByBar, enableIf = On, format = UI.px, tip = L["The space between the bar and the text."] }))
     PlaceSliders(card, Notice, { showIf = Free, enableIf = On })
 
-    card = page:Add(2, UI.Card(page.content, L["Totems"]))
+    card = page:Add(2, UI.Card(page.content, L["Icon and text"]))
     g, s = Field(Notice, "icon")
-    card:Add(UI.Slider(card, L["Icon size"], 10, 64, 1, g, s, { enableIf = On, format = UI.px, tip = L["The side of each totem in the text."] }))
-    g, s = Field(Notice, "showOld")
-    card:Add(UI.Check(card, L["Show the totem before"], g, s, { enableIf = On, tip = L["Off: only the new totem shows."] }))
-
-    card = page:Add(2, UI.Card(page.content, L["Text"]))
+    card:Add(UI.Slider(card, L["Icon size"], 10, 64, 1, g, s, { enableIf = On, format = UI.px, tip = L["The side of each totem in the notice. Picking a style sets it."] }))
     FontRows(card, Notice, ns.defaults.notice.color, On)
     g, s = Field(Notice, "classColor")
     card:Add(UI.Check(card, L["Name in the class color"], g, s, { enableIf = On, tip = L["Off: the name has the color of the text."] }))

@@ -24,6 +24,7 @@ Comm.lua
 Look.lua
 List.lua
 Bar.lua
+NoticeStyles.lua
 Notice.lua
 BoardModern.lua
 BoardClassic.lua

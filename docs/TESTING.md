@@ -48,6 +48,9 @@
       the mouse, and on release the bar is there, with no cast and no "action
       blocked". After combat and `/reload` it is still there.
 - [ ] Entering combat in the middle of a drag gives no error.
+- [ ] Notice > Style: five previews, readable and inside their tiles. A click
+      on one changes the sample on the screen at once, with its icon and text
+      size; Try it plays it. Each one also with a totem removed and with all.
 - [ ] Notice: a sample shows while its page is open and goes when it closes.
       Every setting changes it at once; each position; dragging the sample; Try
       it plays it, with the sound, and the sample comes back.

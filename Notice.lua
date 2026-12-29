@@ -1,6 +1,6 @@
 -------------------------------------------------------------------------------
--- ShamyPower - The notice: who changed the player's totems, and from which to
--- which, in a text that floats by the bar (or anywhere) and fades away
+-- ShamyPower - The notice: who changed the player's totems, in a line that
+-- floats by the bar (or anywhere) and fades away. NoticeStyles.lua paints it.
 --
 -- A line per player who changes them. More changes by the same one while
 -- their line shows go on it, and a totem that ends as it was leaves it.
@@ -10,13 +10,10 @@
 -------------------------------------------------------------------------------
 
 local _, ns = ...
-local L = ns.L
 local UI = ns.UI
 
 local FADE_IN, FADE_OUT, DRIFT = 0.2, 0.8, 24
-local GAP, GROUP_GAP, LINE_GAP = 4, 10, 4
-local CROP = 0.08
-local NO_TOTEM = "Interface\\RaidFrame\\ReadyCheck-NotReady"
+local LINE_GAP = 4
 local SAMPLE = {}   -- the sample's author
 
 -- By place: the line's point, the bar's, the direction away from it, and
@@ -34,7 +31,7 @@ local spare = {}   -- hidden, to use again
 -------------------------------------------------------------------------------
 -- A line
 -------------------------------------------------------------------------------
-local PlaceLines
+local PlaceLines, LineOffset
 
 -- Dropped somewhere, the lines start from there. The sample can be below
 -- others, so what it is moved down by is taken out.
@@ -47,7 +44,7 @@ local function StopDrag(line)
     local cx, cy = UIParent:GetCenter()
     local db = ns.P.notice
     for i, other in ipairs(lines) do
-        if other == line then y = y + (i - 1) * (line:GetHeight() + LINE_GAP) end
+        if other == line then y = y + LineOffset(i, true) end
     end
     db.place, db.x, db.y = "FREE", math.floor(x - cx + 0.5), math.floor(y - cy + 0.5)
     PlaceLines()
@@ -55,7 +52,7 @@ local function StopDrag(line)
 end
 
 local function CreateLine()
-    local line = CreateFrame("Frame", nil, UIParent)
+    local line = ns.CreateNoticeView(UIParent)
     line:SetFrameStrata("HIGH")
     line:SetMovable(true)
     line:SetClampedToScreen(true)
@@ -66,17 +63,6 @@ local function CreateLine()
         line:StartMoving()
     end)
     line:SetScript("OnMouseUp", StopDrag)
-    line.text = line:CreateFontString(nil, "OVERLAY")
-    line.text:SetPoint("LEFT")
-    line.text:SetWordWrap(false)
-    line.pairs = {}
-    for i = 1, #ns.ELEMENTS do
-        local p = { old = line:CreateTexture(nil, "ARTWORK"), new = line:CreateTexture(nil, "ARTWORK"),
-            arrow = line:CreateFontString(nil, "OVERLAY") }
-        p.old:SetDesaturated(true)
-        p.old:SetAlpha(0.7)
-        line.pairs[i] = p
-    end
 
     local show = line:CreateAnimationGroup()
     local function Alpha(order, from, to)
@@ -101,63 +87,23 @@ local function CreateLine()
     return line
 end
 
-local function SetIcon(tex, spellID, size)
-    tex:SetSize(size, size)
-    tex:SetTexture(spellID and C_Spell.GetSpellTexture(spellID) or NO_TOTEM)
-    local z = spellID and CROP or 0
-    tex:SetTexCoord(z, 1 - z, z, 1 - z)
+local function PaintLine(line)
+    ns.PaintNotice(line, ns.P.notice.style, ns.P.notice, line)
 end
 
--- "Name:" and old > new for each element; one text when they took them all
-local function PaintLine(line)
-    local db = ns.P.notice
-    local name = line.name
-    local class = db.classColor and RAID_CLASS_COLORS[line.class]
-    if class then name = "|c" .. class.colorStr .. name .. "|r" end
-    ns.StyleText(line.text, db)
-    line.text:SetText(line.cleared and L["%s cleared your totems"]:format(name) or name .. ":")
-    local width = line.text:GetUnboundedStringWidth()
-    local n = 0
-    for _, e in ipairs(ns.ELEMENTS) do
-        local change = line.changes[e]
-        if change and not line.cleared then
-            n = n + 1
-            local p = line.pairs[n]
-            width = width + (n == 1 and GAP + 2 or GROUP_GAP)
-            local from = db.showOld and change.old ~= nil
-            p.old:SetShown(from)
-            p.arrow:SetShown(from)
-            if from then
-                SetIcon(p.old, change.old, db.icon)
-                p.old:ClearAllPoints()
-                p.old:SetPoint("LEFT", width, 0)
-                ns.StyleText(p.arrow, db)
-                p.arrow:SetText(">")
-                p.arrow:ClearAllPoints()
-                p.arrow:SetPoint("LEFT", width + db.icon + GAP, 0)
-                width = width + db.icon + 2 * GAP + p.arrow:GetUnboundedStringWidth()
-            end
-            SetIcon(p.new, change.new, db.icon)
-            p.new:ClearAllPoints()
-            p.new:SetPoint("LEFT", width, 0)
-            p.new:Show()
-            width = width + db.icon
-        end
-    end
-    for i = n + 1, #line.pairs do
-        local p = line.pairs[i]
-        p.old:Hide()
-        p.arrow:Hide()
-        p.new:Hide()
-    end
-    line:SetSize(width, math.max(db.icon, db.size))
+-- How far the i-th line is from the first one, by the height of those before.
+-- centered: the place is the middle of a line, not its edge
+function LineOffset(i, centered)
+    local offset = 0
+    for j = 1, i - 1 do offset = offset + lines[j]:GetHeight() + LINE_GAP end
+    return centered and offset + (lines[i]:GetHeight() - lines[1]:GetHeight()) / 2 or offset
 end
 
 function PlaceLines()
     local db = ns.P.notice
     local at = PLACES[db.place]
     for i, line in ipairs(lines) do
-        local offset = (i - 1) * (line:GetHeight() + LINE_GAP) * (at and at.stack or -1)
+        local offset = LineOffset(i, not at or at[4] == 0) * (at and at.stack or -1)
         if not line.moving then
             line:ClearAllPoints()
             if at then

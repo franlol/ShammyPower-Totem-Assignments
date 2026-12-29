@@ -72,7 +72,8 @@ ns.defaults = {
         show = true, combat = true, flash = true,
         place = "TOP",                       -- side of the bar, or "FREE": x, y from the screen center
         distance = 24, x = 0, y = 0,
-        icon = 22, showOld = true,
+        style = "card",                      -- see ns.noticeStyles
+        icon = 32,
         font = "", outline = "OUTLINE", size = 14, color = { r = 1, g = 1, b = 1, a = 1 },
         classColor = true,
         seconds = 4, drift = true,

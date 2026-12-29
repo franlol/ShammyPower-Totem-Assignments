@@ -19,7 +19,7 @@ element, and drops their own from a small bar.
   place small in the corner; all of it can be changed. The border says if the totem is placed, another one is, or none is.
   The time left shows on the icon.
 - When someone else changes your totems, a floating text by the bar says who,
-  and from which totem to which. Its place, looks, time and sound are settings.
+  in one of five styles, from a card to a compact line. Its place, looks, time and sound are settings.
 - The same list opens from the bar: with an arrow, on mouse over or with right
   click.
 - Unlocked (button in either window, or `/shamy lock`), the bar is dragged by its buttons, in
