@@ -58,7 +58,9 @@ end
 local function OpenList(c)
     local guid, e = c.row.guid, c.element
     local look = style.list
-    ns.ToggleList({ owner = c, guid = guid, element = e,         size = look.size, width = look.width, offset = look.offset, classic = look.classic })
+    ns.ToggleList({ owner = c, guid = guid, element = e,
+        size = look.size, width = look.width,
+        offset = look.offset, classic = look.classic })
 end
 
 local function CreateCell(row, e)

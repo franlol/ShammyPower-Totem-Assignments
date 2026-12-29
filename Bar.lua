@@ -171,9 +171,9 @@ local function StartMove()
 end
 
 local function CheckDrag()
-    if bar.dragged or math.max(math.abs(bar:GetLeft() - bar.fromX), math.abs(bar:GetBottom() - bar.fromY)) < DRAG_START then
-        return
-    end
+    if bar.dragged then return end
+    local dx, dy = bar:GetLeft() - bar.fromX, bar:GetBottom() - bar.fromY
+    if math.max(math.abs(dx), math.abs(dy)) < DRAG_START then return end
     bar.dragged = true
     GameTooltip:Hide()
 end
