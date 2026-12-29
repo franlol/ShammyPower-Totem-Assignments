@@ -1,4 +1,4 @@
-# ShammyPower
+# ShammyPower - Totem Assignments
 
 Totem assignments for WoW Forever: every shaman in the group gets a totem per
 element, and drops their own from a small bar.
