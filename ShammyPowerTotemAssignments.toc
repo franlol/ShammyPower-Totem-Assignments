@@ -4,6 +4,7 @@
 ## Notes-esES: Asigna un tótem de cada elemento a cada chamán del grupo y lanza los tuyos desde una barra pequeña.
 ## Notes-esMX: Asigna un tótem de cada elemento a cada chamán del grupo y lanza los tuyos desde una barra pequeña.
 ## Author: franlol
+## X-Curse-Project-ID: 1915852
 ## X-License: MIT
 ## Version: @project-version@
 ## IconTexture: Interface\Icons\Spell_Nature_StoneSkinTotem
