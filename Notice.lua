@@ -196,21 +196,9 @@ end
 -------------------------------------------------------------------------------
 -- The sample
 -------------------------------------------------------------------------------
--- The first two elements the player knows totems of, with other totems
-local function FillSample(line)
-    local known = ns.GetState(ns.myGUID).known
-    local n = 0
-    for _, e in ipairs(ns.ELEMENTS) do
-        if n < 2 and known[e][1] then
-            n = n + 1
-            line.changes[e] = { old = known[e][1], new = known[e][2] }
-        end
-    end
-end
-
 local function OpenSample()
     local line = OpenLine(SAMPLE, UnitName("player"), "SHAMAN")
-    FillSample(line)
+    line.changes = ns.NOTICE_SAMPLE
     PaintLine(line)
     return line
 end

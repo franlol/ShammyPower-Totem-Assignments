@@ -14,7 +14,7 @@ local L = ns.L
 local WHITE = "Interface\\Buttons\\WHITE8X8"
 local NO_TOTEM = "Interface\\RaidFrame\\ReadyCheck-NotReady"
 local CROP = 0.08
-local GAP, GROUP_GAP, ROW_GAP = 4, 10, 4
+local GAP, ROW_GAP = 4, 4
 local PAD, STRIPE = 6, 3          -- of a card
 local SMALL = 0.85                -- the second text, of the first
 local CLEARED = { 0.9, 0.2, 0.2 }
@@ -146,25 +146,21 @@ function PAINT.sentence(en, look, change, who)
     return w, math.max(look.icon, look.size)
 end
 
-function PAINT.swap(en, look, change)
-    local x = 0
+function PAINT.swap(en, look, change, who)
+    local x = PutText(en.sub, look, who .. ":", 0) + GAP + 2
     if change.old then
-        PutIcon(en.old, change.old, look.icon, 0)
-        x = look.icon + GAP
+        PutIcon(en.old, change.old, look.icon, x)
+        x = x + look.icon + GAP
         x = x + PutText(en.text, look, ">", x) + GAP
     end
     PutIcon(en.new, change.new, look.icon, x)
-    return x + look.icon, look.icon
+    return x + look.icon, math.max(look.icon, look.size)
 end
 
 function PAINT.compact(en, look, change)
     PutIcon(en.new, change.new, look.icon, 0)
     return look.icon, look.icon
 end
-
--- These go in a row with one name for all: before or after them. The rest
--- go one under another.
-local NAME_AT = { swap = "first", compact = "last" }
 
 local function PaintCleared(view, key, look, who)
     local text = L["%s cleared your totems"]:format(who)
@@ -189,9 +185,9 @@ function ns.PaintNotice(view, key, look, notice)
     if class then who = "|c" .. class.colorStr .. who .. "|r" end
     if notice.cleared then return PaintCleared(view, key, look, who) end
 
-    local nameAt = NAME_AT[key]
-    local x = nameAt == "first" and PutText(view.text, look, who .. ":", 0) + GAP + 2 or 0
-    local n, y, width, height = 0, 0, 0, look.size
+    -- one under another; the compact ones in a row, with one name after them
+    local row = key == "compact"
+    local n, x, y, width, height = 0, 0, 0, 0, look.size
     for _, e in ipairs(ns.ELEMENTS) do
         local change = notice.changes[e]
         if change then
@@ -200,8 +196,8 @@ function ns.PaintNotice(view, key, look, notice)
             local w, h = PAINT[key](en, look, change, who, e)
             en:SetSize(w, h)
             en:ClearAllPoints()
-            if nameAt then
-                if n > 1 then x = x + (key == "swap" and GROUP_GAP or GAP) end
+            if row then
+                if n > 1 then x = x + GAP end
                 en:SetPoint("LEFT", x, 0)
                 x = x + w
                 height = math.max(height, h)
@@ -214,9 +210,9 @@ function ns.PaintNotice(view, key, look, notice)
             en:Show()
         end
     end
-    if nameAt then
-        if nameAt == "last" then x = x + GAP + 2 + PutText(view.text, look, who, x + GAP + 2) end
-        view:SetSize(x, height)
+    if row then
+        x = x + GAP + 2
+        view:SetSize(x + PutText(view.text, look, who, x), height)
         return
     end
     for i = 1, n do view.entries[i]:SetWidth(width) end
@@ -226,7 +222,7 @@ end
 -------------------------------------------------------------------------------
 -- A style's sample, to fit in a tile of the settings
 -------------------------------------------------------------------------------
-local SAMPLE_OLD, SAMPLE_NEW = 8071, 8143   -- Stoneskin, Tremor
+ns.NOTICE_SAMPLE = { [EARTH_TOTEM_SLOT] = { old = 8071, new = 8143 } }   -- Stoneskin, Tremor
 
 function ns.DrawNoticeSample(holder, key, width, height)
     local view = holder.view
@@ -240,6 +236,6 @@ function ns.DrawNoticeSample(holder, key, width, height)
         if s[1] == key then look = setmetatable({ icon = s.icon, size = s.size }, { __index = ns.P.notice }) end
     end
     ns.PaintNotice(view, key, look, { name = UnitName("player"), class = "SHAMAN",
-        changes = { [EARTH_TOTEM_SLOT] = { old = SAMPLE_OLD, new = SAMPLE_NEW } } })
+        changes = ns.NOTICE_SAMPLE })
     view:SetScale(math.min(1, width / view:GetWidth(), height / view:GetHeight()))
 end
