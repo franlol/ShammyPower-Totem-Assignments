@@ -178,7 +178,7 @@ local RELEASE = [[
     gripX, gripY = nil, nil
 ]]
 
-local ghost   -- the copy: { icons = { [element] = texture }, pressed, x, y }
+local ghost   -- the copy: { icons = { [element] = icon }, pressed, gripX, gripY }
 
 local function HideHelp()
     GameTooltip:Hide()
@@ -198,30 +198,22 @@ local function StartDrag()
     if InCombatLockdown() then return end
     HideHelp()
     bar.moving = true
-    bar:StartMoving()
 end
 
 local function StopDrag()
     if not bar.moving then return end
     bar.moving = false
-    bar:StopMovingOrSizing()
     SavePlace()
 end
 
-local function Cursor()
-    local x, y = GetCursorPosition()
-    local scale = UIParent:GetEffectiveScale()
-    return x / scale, y / scale
-end
-
+-- Runs from the press to the release
 local function FollowCursor()
     if not IsMouseButtonDown("LeftButton") then return ghost:Hide() end
+    if bar.moving then ns.PlaceAtCursor(bar, ghost.gripX, ghost.gripY) end
     local shown = InCombatLockdown() and not ghost.pressed:IsMouseOver()
     if shown and ghost:GetAlpha() == 0 then HideHelp() end
     ghost:SetAlpha(shown and 0.6 or 0)
-    local x, y = Cursor()
-    ghost:ClearAllPoints()
-    ghost:SetPoint("BOTTOMLEFT", UIParent, "BOTTOMLEFT", x - ghost.x, y - ghost.y)
+    ns.PlaceAtCursor(ghost, ghost.gripX, ghost.gripY)
 end
 
 local function CreateGhost()
@@ -235,8 +227,8 @@ end
 
 local function OnPress(_, name)
     if not ghost then CreateGhost() end
-    local x, y = Cursor()
-    ghost.pressed, ghost.x, ghost.y = _G[name], x - bar:GetLeft(), y - bar:GetBottom()
+    ghost.pressed = _G[name]
+    ghost.gripX, ghost.gripY = ns.GetGrip(bar)
     ghost:SetSize(bar:GetSize())
     for e, p in pairs(ghost.icons) do
         local b = buttons[e]
@@ -451,7 +443,6 @@ ns.OnLogin(function()
     inCombat = InCombatLockdown()
     timeFont = CreateFont("ShamyPowerTimeFont")
     bar = CreateFrame("Frame", "ShamyPowerBar", UIParent, "SecureHandlerStateTemplate")
-    bar:SetMovable(true)
     bar:SetClampedToScreen(true)
     bar.OnPress, bar.OnLand = OnPress, SavePlace
     for _, e in ipairs(ns.ELEMENTS) do buttons[e] = CreateButton(e) end

@@ -41,7 +41,7 @@ local PlaceLines
 local function StopDrag(line)
     if not line.moving then return end
     line.moving = false
-    line:StopMovingOrSizing()
+    line:SetScript("OnUpdate", nil)
     local x, y = line:GetCenter()
     local cx, cy = UIParent:GetCenter()
     local db = ns.P.notice
@@ -56,12 +56,13 @@ end
 local function CreateLine()
     local line = CreateFrame("Frame", nil, UIParent)
     line:SetFrameStrata("HIGH")
-    line:SetMovable(true)
     line:SetClampedToScreen(true)
     line:RegisterForDrag("LeftButton")
+    local gripX, gripY
+    line:SetScript("OnMouseDown", function() gripX, gripY = ns.GetGrip(line) end)
     line:SetScript("OnDragStart", function()
         line.moving = true
-        line:StartMoving()
+        line:SetScript("OnUpdate", function() ns.PlaceAtCursor(line, gripX, gripY) end)
     end)
     line:SetScript("OnDragStop", StopDrag)
     line.text = line:CreateFontString(nil, "OVERLAY")
@@ -201,7 +202,7 @@ function ns.EndNotice(line)
     if not i then return end
     if line.moving then
         line.moving = false
-        line:StopMovingOrSizing()
+        line:SetScript("OnUpdate", nil)
     end
     table.remove(lines, i)
     line.show:Stop()

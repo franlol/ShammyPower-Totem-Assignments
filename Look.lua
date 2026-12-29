@@ -40,6 +40,28 @@ function ns.ClassicBackdrop(frame, opacity, edgeSize)
 end
 
 -------------------------------------------------------------------------------
+-- Dragging: a frame is held by the point of it that was pressed. The game
+-- starts a drag some pixels later, and its own would keep that distance.
+-------------------------------------------------------------------------------
+local function Cursor()
+    local x, y = GetCursorPosition()
+    local scale = UIParent:GetEffectiveScale()
+    return x / scale, y / scale
+end
+
+-- Where in a frame the mouse is, from its bottom left corner
+function ns.GetGrip(frame)
+    local x, y = Cursor()
+    return x - frame:GetLeft(), y - frame:GetBottom()
+end
+
+function ns.PlaceAtCursor(frame, gripX, gripY)
+    local x, y = Cursor()
+    frame:ClearAllPoints()
+    frame:SetPoint("BOTTOMLEFT", UIParent, "BOTTOMLEFT", x - gripX, y - gripY)
+end
+
+-------------------------------------------------------------------------------
 -- Icons
 -------------------------------------------------------------------------------
 function ns.CreateIcon(frame)
