@@ -1,7 +1,14 @@
 # ShammyPower - Totem Assignments
 
-Totem assignments for WoW Forever: every shaman in the group gets a totem per
-element, and drops their own from a small bar.
+PallyPower for shamans, for WoW Forever: every shaman in the group gets a totem
+per element, and drops their own from a small bar.
+
+![Assignments, Modern style, with the bar](screenshots/modern.png)
+
+<p>
+  <img src="screenshots/classic.png" width="57%" alt="Assignments, Classic style">
+  <img src="screenshots/settings.png" width="41%" alt="Settings">
+</p>
 
 - Assignments window: a row per shaman, a cell per element. Click a cell for
   the list of totems, use the wheel to go through them, right click for none.
