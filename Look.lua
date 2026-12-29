@@ -2,7 +2,8 @@
 -- ShamyPower - What the bar, the list and the assignments window share: the
 -- elements' colors, the classic frame, a totem's icon and its tooltip
 --
--- An icon, from back to front: background, icon, cooldown sweep, border.
+-- An icon, from back to front: background, icon, border, cooldown sweep (it
+-- stays inside the border) with the time left, and the front: other texts.
 -------------------------------------------------------------------------------
 
 local _, ns = ...
@@ -70,18 +71,16 @@ function ns.CreateIcon(frame)
     p.background:SetAllPoints()
     p.icon = frame:CreateTexture(nil, "ARTWORK")
     p.icon:SetAllPoints()
+    p.border = frame:CreateTexture(nil, "OVERLAY")
+    p.border:SetTexture(WHITE)
+    p.border:SetPoint("CENTER")
     p.cooldown = CreateFrame("Cooldown", nil, frame, "CooldownFrameTemplate")
-    p.cooldown:SetAllPoints()
     p.cooldown:SetDrawBling(false)
     p.cooldown:SetDrawEdge(false)
     p.cooldown:SetHideCountdownNumbers(true)
-    -- border and texts, over the sweep
     p.front = CreateFrame("Frame", nil, frame)
     p.front:SetAllPoints()
     p.front:SetFrameLevel(p.cooldown:GetFrameLevel() + 1)
-    p.border = p.front:CreateTexture(nil, "ARTWORK")
-    p.border:SetTexture(WHITE)
-    p.border:SetPoint("CENTER")
     return p
 end
 
@@ -94,6 +93,10 @@ function ns.StyleIcon(p, size)
     UI.SetShapeMask(p.icon, shape)
     UI.SetShapeMask(p.background, shape)
     p.background:SetVertexColor(ns.RGBA(db.background))
+    local inset = math.min(db.border, size / 2 - 1)
+    p.cooldown:ClearAllPoints()
+    p.cooldown:SetPoint("TOPLEFT", inset, -inset)
+    p.cooldown:SetPoint("BOTTOMRIGHT", -inset, inset)
     p.cooldown:SetSwipeTexture(UI.GetShape(shape).mask)
     p.cooldown:SetSwipeColor(0, 0, 0, db.sweepAlpha / 100)
     p.border:SetSize(size, size)

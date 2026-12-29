@@ -56,6 +56,8 @@
       it plays it, with the sound, and the sample comes back.
 - [ ] When it shows: with the window closed, each choice hides the bar.
 - [ ] Corners cut the icon, the border and the sweep alike.
+- [ ] The time left shows over the border, also with a thick border and a big
+      text; the sweep never darkens the border, square or round.
 - [ ] Texts: font, size, color, position, 4 m / 3:45.
 - [ ] A new profile starts with the defaults; export and import.
 
