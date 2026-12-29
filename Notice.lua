@@ -41,7 +41,8 @@ local PlaceLines
 local function StopDrag(line)
     if not line.moving then return end
     line.moving = false
-    line:SetScript("OnUpdate", nil)
+    line:StopMovingOrSizing()
+    if line:GetLeft() == line.fromLeft and line:GetTop() == line.fromTop then return PlaceLines() end
     local x, y = line:GetCenter()
     local cx, cy = UIParent:GetCenter()
     local db = ns.P.notice
@@ -56,15 +57,15 @@ end
 local function CreateLine()
     local line = CreateFrame("Frame", nil, UIParent)
     line:SetFrameStrata("HIGH")
+    line:SetMovable(true)
     line:SetClampedToScreen(true)
-    line:RegisterForDrag("LeftButton")
-    local gripX, gripY
-    line:SetScript("OnMouseDown", function() gripX, gripY = ns.GetGrip(line) end)
-    line:SetScript("OnDragStart", function()
+    line:SetScript("OnMouseDown", function(_, button)
+        if button ~= "LeftButton" then return end
+        line.fromLeft, line.fromTop = line:GetLeft(), line:GetTop()
         line.moving = true
-        line:SetScript("OnUpdate", function() ns.PlaceAtCursor(line, gripX, gripY) end)
+        line:StartMoving()
     end)
-    line:SetScript("OnDragStop", StopDrag)
+    line:SetScript("OnMouseUp", StopDrag)
     line.text = line:CreateFontString(nil, "OVERLAY")
     line.text:SetPoint("LEFT")
     line.text:SetWordWrap(false)
@@ -202,7 +203,7 @@ function ns.EndNotice(line)
     if not i then return end
     if line.moving then
         line.moving = false
-        line:SetScript("OnUpdate", nil)
+        line:StopMovingOrSizing()
     end
     table.remove(lines, i)
     line.show:Stop()

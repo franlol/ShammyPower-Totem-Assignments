@@ -153,10 +153,13 @@ end
 -------------------------------------------------------------------------------
 -- Moving
 --
--- Out of combat the bar itself follows the mouse. In combat only the game's
--- secure code can move it, and only on a click or a release: a see-through
--- copy follows the mouse and the bar goes there when the button is let go,
--- outside the bar's button it was pressed on (inside, it is a click).
+-- Out of combat the game moves the bar with the mouse, from the press: from
+-- the start of the drag, some pixels later, it would keep that distance. A
+-- press that ends with no drag is a click, and the bar goes back to its place.
+-- In combat only the game's secure code can move it, and only on a click or
+-- a release: a see-through copy follows the mouse and the bar goes there when
+-- the button is let go, outside the bar's button it was pressed on (inside,
+-- it is a click).
 -------------------------------------------------------------------------------
 -- Run by the game on a bar's button. grip: where in the bar it was pressed
 local PRESS = [[
@@ -170,8 +173,8 @@ local PRESS = [[
 ]]
 local RELEASE = [[
     if button ~= "LeftButton" or not gripX then return end
-    if not self:IsUnderMouse() then
-        local bar = self:GetParent()
+    local bar = self:GetParent()
+    if not (bar:GetAttribute("live") or self:IsUnderMouse()) then
         bar:ClearAllPoints()
         bar:SetPoint("BOTTOMLEFT", "$cursor", -gripX, -gripY)
         bar:CallMethod("OnLand")
@@ -179,9 +182,7 @@ local RELEASE = [[
     gripX, gripY = nil, nil
 ]]
 
-local CATCH_UP = 0.1   -- s: a drag starts some pixels late, and gets them back in this time
-
-local hold    -- runs while the mouse button is down: { pressed (button), gripX, gripY }
+local hold    -- runs while the mouse button is down in combat: { pressed (button), gripX, gripY }
 local ghost   -- the copy: { icons = { [element] = icon } }
 
 local function HideHelp()
@@ -190,26 +191,38 @@ local function HideHelp()
     if arrow then arrow:Hide() end
 end
 
+local function PlaceBar()
+    bar:ClearAllPoints()
+    bar:SetPoint("CENTER", UIParent, "CENTER", ns.P.bar.x, ns.P.bar.y)
+end
+
 local function SavePlace()
     local x, y = bar:GetCenter()
     local cx, cy = UIParent:GetCenter()
     ns.P.bar.x, ns.P.bar.y = math.floor(x - cx + 0.5), math.floor(y - cy + 0.5)
-    ns.UpdateBar()
+    if InCombatLockdown() then stale = true else PlaceBar() end
     if ns.WindowShown() then UI.RefreshAll() end
 end
 
-local function StartDrag()
-    if InCombatLockdown() then return end
-    HideHelp()
-    bar.moving = true
-    hold.fromX, hold.fromY = ns.GetGrip(bar)
-    hold.since = GetTime()
+local function StartMove()
+    bar.moving, bar.dragged = true, false
+    bar:SetAttribute("live", true)
+    bar:StartMoving()
 end
 
-local function StopDrag()
+-- Always out of combat: its start ends the move
+local function StopMove()
     if not bar.moving then return end
     bar.moving = false
-    SavePlace()
+    bar:StopMovingOrSizing()
+    bar:SetAttribute("live", nil)
+    if bar.dragged then SavePlace() else PlaceBar() end
+end
+
+local function StartDrag()
+    if not bar.moving then return end
+    bar.dragged = true
+    HideHelp()
 end
 
 local function CreateGhost()
@@ -240,22 +253,29 @@ local function ShowGhost()
     ghost:Show()
 end
 
+local function Cursor()
+    local x, y = GetCursorPosition()
+    local scale = UIParent:GetEffectiveScale()
+    return x / scale, y / scale
+end
+
 local function Follow()
     if not IsMouseButtonDown("LeftButton") then return hold:Hide() end
-    if bar.moving then
-        local t = math.min(1, (GetTime() - hold.since) / CATCH_UP)
-        ns.PlaceAtCursor(bar, hold.fromX + (hold.gripX - hold.fromX) * t, hold.fromY + (hold.gripY - hold.fromY) * t)
-    elseif InCombatLockdown() and not hold.pressed:IsMouseOver() then
-        if not (ghost and ghost:IsShown()) then ShowGhost() end
-        ns.PlaceAtCursor(ghost, hold.gripX, hold.gripY)
-    elseif ghost then
-        ghost:Hide()
+    if hold.pressed:IsMouseOver() then
+        if ghost then ghost:Hide() end
+        return
     end
+    if not (ghost and ghost:IsShown()) then ShowGhost() end
+    local x, y = Cursor()
+    ghost:ClearAllPoints()
+    ghost:SetPoint("BOTTOMLEFT", UIParent, "BOTTOMLEFT", x - hold.gripX, y - hold.gripY)
 end
 
 local function OnPress(_, name)
+    if not InCombatLockdown() then return StartMove() end
+    local x, y = Cursor()
     hold.pressed = _G[name]
-    hold.gripX, hold.gripY = ns.GetGrip(bar)
+    hold.gripX, hold.gripY = x - bar:GetLeft(), y - bar:GetBottom()
     hold:Show()
 end
 
@@ -266,7 +286,9 @@ local function CreateHold()
     hold:SetScript("OnHide", function() if ghost then ghost:Hide() end end)
 end
 
--- Whether the buttons drag the bar. In combat the drag is the secure one.
+-- Whether the buttons drag the bar. Out of combat they are registered for
+-- the game's drag, which tells it from a click; in combat, the place of the
+-- release does.
 local function SetUnlocked(on)
     bar:SetAttribute("unlocked", on)
     for _, b in pairs(buttons) do
@@ -293,7 +315,9 @@ local function CreateButton(e)
     b:SetAttribute("_onmousedown", PRESS)
     b:SetAttribute("_onmouseup", RELEASE)
     b:SetScript("OnDragStart", StartDrag)
-    b:SetScript("OnDragStop", StopDrag)
+    b:SetScript("OnDragStop", StopMove)
+    b:HookScript("OnMouseUp", StopMove)
+    b:HookScript("OnHide", StopMove)
     b.parts = ns.CreateIcon(b)
     b.key = b.parts.front:CreateFontString(nil, "OVERLAY")
     local shine = b.parts.front:CreateTexture(nil, "OVERLAY")
@@ -435,17 +459,16 @@ function ns.UpdateBar()
     stale = false
     local db = ns.P.bar
     bar:SetSize(ns.BarSize())
-    if not bar.moving then
-        bar:ClearAllPoints()
-        bar:SetPoint("CENTER", UIParent, "CENTER", db.x, db.y)
-    end
+    if not bar.moving then PlaceBar() end
     SetUnlocked(IsUnlocked())
     RegisterStateDriver(bar, "visibility", Visibility())
     PaintAlpha()
 
     ns.StyleText(timeFont, db.time)
     ClearOverrideBindings(bar)
-    for _, b in pairs(buttons) do b:Hide() end
+    for e, b in pairs(buttons) do
+        if not db.elements[e] then b:Hide() end
+    end
     for i, e in ipairs(ShownElements()) do
         local b = buttons[e]
         b.spellID = ns.Chosen(e)
@@ -468,6 +491,7 @@ ns.OnLogin(function()
     inCombat = InCombatLockdown()
     timeFont = CreateFont("ShamyPowerTimeFont")
     bar = CreateFrame("Frame", "ShamyPowerBar", UIParent, "SecureHandlerStateTemplate")
+    bar:SetMovable(true)
     bar:SetClampedToScreen(true)
     bar.OnPress, bar.OnLand = OnPress, SavePlace
     CreateHold()
@@ -476,7 +500,7 @@ ns.OnLogin(function()
     ns.On("PLAYER_TOTEM_UPDATE", PaintAll)
     ns.On("PLAYER_REGEN_DISABLED", function()
         inCombat = true
-        StopDrag()
+        StopMove()
         SetUnlocked(IsUnlocked())
         if not MayOpen() and ns.ListOwner() then ns.CloseList() end
         PaintAlpha()
