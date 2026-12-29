@@ -362,17 +362,6 @@ end
 -------------------------------------------------------------------------------
 -- Window
 -------------------------------------------------------------------------------
--- Says what a click does, and is lit while the bar is unlocked
-local function AddLockButton()
-    local b = win:AddHeaderButton(L["Unlock"], ns.ToggleLock, function() return not ns.P.bar.locked end)
-    UI.Tip(b, L["Move the bar"], L["Unlocked, drag the bar by its buttons whenever you want, in combat too: there it moves when you let go. Also /shamy lock."])
-    local Light = b.Refresh
-    b.Refresh = function()
-        Light()
-        b.text:SetText(ns.P.bar.locked and L["Unlock"] or L["Lock"])
-    end
-end
-
 function Build()
     win = UI.Window({ name = "ShamyPowerWindow", title = "ShamyPower", version = ns.version,
         width = 760, height = 580, navWidth = 120 })
@@ -383,7 +372,7 @@ function Build()
     end)
     win:AddHeaderButton(L["Assignments"], ns.ToggleBoard)
     if ns.isShaman then
-        AddLockButton()
+        ns.AddLockButton(win)
         win:AddSection(L["BAR"])
         win:AddNav("layout", L["Layout"], BuildLayout)
         win:AddNav("look", L["Look"], BuildLook)

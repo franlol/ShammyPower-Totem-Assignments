@@ -35,6 +35,9 @@
 ## Settings
 
 - [ ] Elements: untick, drag to reorder. Vertical. Size, spacing, Reset.
+- [ ] The assignments window has the same Unlock button, in both styles. With
+      both windows open, a click on either changes the two, and so does
+      `/shamy lock` or another profile.
 - [ ] Moving: Unlock in the settings' title bar lights up and reads Lock. Drag
       the bar by a button; it follows the mouse, casts nothing, and the two
       place sliders follow. A plain click still casts. Locked it doesn't move.

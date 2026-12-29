@@ -300,6 +300,7 @@ function ns.ToggleLock()
     ns.P.bar.locked = not ns.P.bar.locked
     ns.UpdateBar()
     if ns.WindowShown() then UI.RefreshAll() end
+    ns.RefreshBoard()
 end
 
 -------------------------------------------------------------------------------

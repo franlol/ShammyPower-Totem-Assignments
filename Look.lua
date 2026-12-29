@@ -40,6 +40,27 @@ function ns.ClassicBackdrop(frame, opacity, edgeSize)
 end
 
 -------------------------------------------------------------------------------
+-- The button that locks and unlocks the bar. It says what a click does.
+-------------------------------------------------------------------------------
+function ns.LockText() return ns.P.bar.locked and L["Unlock"] or L["Lock"] end
+
+function ns.AddLockTip(button)
+    UI.Tip(button, L["Move the bar"], L["Unlocked, drag the bar by its buttons whenever you want, in combat too: there it moves when you let go. Also /shamy lock."])
+end
+
+-- In a flat window's title bar, lit while unlocked
+function ns.AddLockButton(win)
+    local b = win:AddHeaderButton(ns.LockText(), ns.ToggleLock, function() return not ns.P.bar.locked end)
+    ns.AddLockTip(b)
+    local Light = b.Refresh
+    b.Refresh = function()
+        Light()
+        b.text:SetText(ns.LockText())
+    end
+    return b
+end
+
+-------------------------------------------------------------------------------
 -- Icons
 -------------------------------------------------------------------------------
 function ns.CreateIcon(frame)

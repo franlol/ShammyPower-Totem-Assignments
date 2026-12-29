@@ -20,7 +20,7 @@ element, and drops their own from a small bar.
   and from which totem to which. Its place, looks, time and sound are settings.
 - The same list opens from the bar: with an arrow, on mouse over or with right
   click.
-- Unlocked (button on top of the settings, or `/shamy lock`), the bar is dragged by its buttons, in
+- Unlocked (button in either window, or `/shamy lock`), the bar is dragged by its buttons, in
   combat too: there a copy follows the mouse and the bar moves on release.
 - Bar settings: elements and their order, direction, size, spacing, place,
   when it shows, opacity, corners, zoom, border, colors, clock sweep, texts,

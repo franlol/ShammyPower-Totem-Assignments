@@ -13,6 +13,7 @@
 --   CreateTitle(win, element, x)
 --   CreateActions(win, { { key, text, run }, ... }), right to left -> win[key]
 --   CreateCheck(win, label, get, set, tip) -> frame with Refresh(self)
+--   CreateLock(win) -> the bar's lock button, with Refresh(self)
 --   CreateRow(row, i) -> row.name, .note, .group, .mine; PaintRow(row, shaman)
 --   CreateCell(cell); PaintCell(cell, spellID, known, shared)
 --   optional: LightCell(cell, spellID), when its totem changes, and
@@ -202,7 +203,10 @@ function ns.RefreshBoard()
         Place(scale)
     end
 
-    if win.free then win.free.Refresh(win.free) end
+    if win.free then
+        win.free.Refresh(win.free)
+        win.lock.Refresh(win.lock)
+    end
     local lead = ns.IsLead(ns.myGUID)
     UI.SetEnabled(win.clear, not ns.InEncounter() and (lead or not IsInGroup()))
     UI.SetEnabled(win.refresh, IsInGroup() and not ns.InEncounter())
@@ -239,6 +243,7 @@ local function CreateFooter()
     if ns.isShaman then
         win.free = style.CreateCheck(win, L["Anyone can assign my totems"], ns.IsFree, ns.SetFree,
             L["Off: in a group, only the leader and assistants."])
+        win.lock = style.CreateLock(win)
     end
 end
 

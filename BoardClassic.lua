@@ -131,6 +131,15 @@ function style.CreateActions(win, actions)
     end
 end
 
+-- On the check's row, at its other end
+function style.CreateLock(win)
+    local b = CreateButton(win, ns.LockText(), ns.ToggleLock)
+    b:SetPoint("BOTTOMRIGHT", -MARGIN, FOOTER - 3)
+    ns.AddLockTip(b)
+    function b:Refresh() self:SetText(ns.LockText()) end
+    return b
+end
+
 function style.CreateCheck(win, label, get, set, tip)
     local check = CreateFrame("CheckButton", nil, win, "UICheckButtonTemplate")
     check:SetSize(24, 24)

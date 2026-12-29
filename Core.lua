@@ -126,6 +126,7 @@ ns.On("PLAYER_LOGIN", function()
         apply = function()
             ns.UpdateBar()
             ns.RefreshNotice()
+            ns.RefreshBoard()
         end,
     })
     for _, fn in ipairs(starts) do fn() end

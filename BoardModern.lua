@@ -196,6 +196,8 @@ function style.CreateActions(win, actions)
     end
 end
 
+style.CreateLock = ns.AddLockButton
+
 function style.CreateCheck(win, label, get, set, tip)
     local check = UI.Check(win, label, get, set, { tip = tip })
     check:SetPoint("BOTTOMLEFT", MARGIN, 15)
