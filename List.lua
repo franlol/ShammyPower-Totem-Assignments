@@ -1,5 +1,5 @@
 -------------------------------------------------------------------------------
--- ShamyPower - The list: every totem of an element a shaman knows, under the
+-- ShammyPower - The list: every totem of an element a shaman knows, under the
 -- cell of the assignments window it opens from, with who else has each. A
 -- click assigns it; the first place is none.
 --
@@ -73,7 +73,7 @@ local function CreateItem(i)
 end
 
 local function CreateList()
-    list = CreateFrame("Frame", "ShamyPowerList", UIParent, "BackdropTemplate")
+    list = CreateFrame("Frame", "ShammyPowerList", UIParent, "BackdropTemplate")
     list:Hide()
     list:SetFrameStrata("FULLSCREEN_DIALOG")
     list:SetClampedToScreen(true)

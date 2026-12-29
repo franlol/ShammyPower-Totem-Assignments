@@ -1,5 +1,5 @@
 -------------------------------------------------------------------------------
--- ShamyPower - The shamans of the group, the totems they know and the totem
+-- ShammyPower - The shamans of the group, the totems they know and the totem
 -- each one is assigned per element
 --
 -- An element is its totem slot (1 fire, 2 earth, 3 water, 4 air). A totem is

@@ -1,5 +1,5 @@
 -------------------------------------------------------------------------------
--- ShamyPower - The assignments window's modern style: flat, each column in
+-- ShammyPower - The assignments window's modern style: flat, each column in
 -- its element's color, icon and name in every cell. A change lights up.
 -- What a style has: see Board.lua.
 -------------------------------------------------------------------------------
@@ -158,7 +158,7 @@ end
 -- The window
 -------------------------------------------------------------------------------
 function style.CreateWindow(name, width)
-    local win = UI.Window({ name = name, title = "ShamyPower", version = ns.version,
+    local win = UI.Window({ name = name, title = "ShammyPower", version = ns.version,
         width = width, height = 300, navWidth = 0, status = false })
     win:AddHeaderButton(L["Settings"], ns.ToggleSettings)
     win.empty = UI.Text(win, "", T.titleFont, T.muted)

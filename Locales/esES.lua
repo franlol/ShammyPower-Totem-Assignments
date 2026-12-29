@@ -1,5 +1,5 @@
 -------------------------------------------------------------------------------
--- ShamyPower - Spanish (esES / esMX). Key: English text · value: Spanish text
+-- ShammyPower - Spanish (esES / esMX). Key: English text · value: Spanish text
 -------------------------------------------------------------------------------
 
 local _, ns = ...
@@ -38,7 +38,7 @@ ns.translations.esES = {
     ["Open the assignments"] = "Abrir las asignaciones",
     ["Report"] = "Informar",
     ["Writes every shaman's totems in the group chat. For the leader and assistants."] = "Escribe los tótems de cada chamán en el chat del grupo. Para el líder y los ayudantes.",
-    ["ShamyPower: totem assignments"] = "ShamyPower: asignación de tótems",
+    ["ShammyPower: totem assignments"] = "ShammyPower: asignación de tótems",
     ["Refresh"] = "Actualizar",
     ["Asks every shaman for their totems again."] = "Vuelve a pedir sus tótems a cada chamán.",
     ["Clear"] = "Limpiar",
@@ -82,7 +82,7 @@ ns.translations.esES = {
     ["Unlock"] = "Desbloquear",
     ["Lock"] = "Bloquear",
     ["Move the bar"] = "Mover la barra",
-    ["Unlocked, drag the bar by its buttons whenever you want, in combat too: there it moves when you let go. Also /shamy lock."] = "Desbloqueada, arrastra la barra por sus botones cuando quieras, también en combate: ahí se mueve al soltarla. También con /shamy lock.",
+    ["Unlocked, drag the bar by its buttons whenever you want, in combat too: there it moves when you let go. Also /shammy lock."] = "Desbloqueada, arrastra la barra por sus botones cuando quieras, también en combate: ahí se mueve al soltarla. También con /shammy lock.",
     ["Sideways"] = "A los lados",
     ["Up or down"] = "Arriba o abajo",
     ["From the center of the screen. Negative goes left."] = "Desde el centro de la pantalla. En negativo va a la izquierda.",

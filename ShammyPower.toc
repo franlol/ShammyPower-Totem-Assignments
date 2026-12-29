@@ -1,5 +1,5 @@
 ## Interface: 16001
-## Title: ShamyPower
+## Title: ShammyPower
 ## Notes: Assign a totem of each element to every shaman in the group, and drop yours from a small bar.
 ## Notes-esES: Asigna un tótem de cada elemento a cada chamán del grupo y lanza los tuyos desde una barra pequeña.
 ## Notes-esMX: Asigna un tótem de cada elemento a cada chamán del grupo y lanza los tuyos desde una barra pequeña.
@@ -7,8 +7,8 @@
 ## X-License: MIT
 ## Version: @project-version@
 ## IconTexture: Interface\Icons\Spell_Nature_StoneSkinTotem
-## SavedVariables: ShamyPowerDB
-## AddonCompartmentFunc: ShamyPower_OnCompartmentClick
+## SavedVariables: ShammyPowerDB
+## AddonCompartmentFunc: ShammyPower_OnCompartmentClick
 
 Libs\LibStub\LibStub.lua
 Libs\CallbackHandler-1.0\CallbackHandler-1.0.lua

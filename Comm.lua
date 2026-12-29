@@ -1,5 +1,5 @@
 -------------------------------------------------------------------------------
--- ShamyPower - Messages between players with the addon
+-- ShammyPower - Messages between players with the addon
 --
 --   Q1                                       everyone sends their state
 --   K1;guid;element;free;assigned;id,id,...  a shaman's own state for one
@@ -17,7 +17,7 @@
 local _, ns = ...
 local L = ns.L
 
-local PREFIX = "ShamyPower"
+local PREFIX = "ShammyPower"
 local DELAY = 0.5   -- changes in this time go out together
 local RETRY = 2
 
@@ -107,7 +107,7 @@ end
 function ns.Report()
     if not ns.IsLead(ns.myGUID) or C_ChatInfo.InChatMessagingLockdown() then return false end
     local channel = ns.Channel()
-    C_ChatInfo.SendChatMessage(L["ShamyPower: totem assignments"], channel)
+    C_ChatInfo.SendChatMessage(L["ShammyPower: totem assignments"], channel)
     for _, s in ipairs(ns.Shamans()) do
         if s.known then
             local names = {}

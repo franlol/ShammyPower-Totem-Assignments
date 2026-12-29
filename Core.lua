@@ -1,7 +1,7 @@
 -------------------------------------------------------------------------------
--- ShamyPower - Settings, events, slash command
+-- ShammyPower - Settings, events, slash command
 --
--- ShamyPowerDB = {
+-- ShammyPowerDB = {
 --     language = "enUS" | "esES",
 --     icon     = LibDBIcon's saved state,
 --     chars    = { [guid] = { assigned = { [element] = spellID }, free = bool } },
@@ -21,7 +21,7 @@ if ns.version:find("^@") then ns.version = "dev" end
 ns.UI = LibStub("LibFlatyUI-1.0"):New({ accent = { 0.25, 0.6, 1 } })
 
 function ns.Print(msg)
-    print("|cff4099ffShamyPower|r: " .. msg)
+    print("|cff4099ffShammyPower|r: " .. msg)
 end
 
 local ACCOUNT = { icon = {}, chars = {}, boardStyle = "modern" }
@@ -107,8 +107,8 @@ function ns.OnLogin(fn) starts[#starts + 1] = fn end
 
 ns.On("ADDON_LOADED", function(_, name)
     if name ~= ADDON then return end
-    ShamyPowerDB = ShamyPowerDB or {}
-    ns.db = ShamyPowerDB
+    ShammyPowerDB = ShammyPowerDB or {}
+    ns.db = ShammyPowerDB
     Fill(ns.db, ACCOUNT)
     ns.SetLanguage(ns.db.language or "enUS")
 end)
@@ -136,12 +136,12 @@ function ns.Refresh()
 end
 
 -------------------------------------------------------------------------------
--- /shamy: the assignments. "config": the settings. "lock": locks or unlocks
+-- /shammy: the assignments. "config": the settings. "lock": locks or unlocks
 -- the bar. "check": a plain-words self-check.
 -------------------------------------------------------------------------------
-SLASH_SHAMYPOWER1 = "/shamypower"
-SLASH_SHAMYPOWER2 = "/shamy"
-SlashCmdList.SHAMYPOWER = function(msg)
+SLASH_SHAMMYPOWER1 = "/shammypower"
+SLASH_SHAMMYPOWER2 = "/shammy"
+SlashCmdList.SHAMMYPOWER = function(msg)
     msg = strtrim(msg or ""):lower()
     if msg == "check" then return ns.Check() end
     if msg == "config" then return ns.ToggleSettings() end
@@ -152,7 +152,7 @@ SlashCmdList.SHAMYPOWER = function(msg)
     ns.ToggleBoard()
 end
 
-function ShamyPower_OnCompartmentClick()
+function ShammyPower_OnCompartmentClick()
     ns.ToggleBoard()
 end
 

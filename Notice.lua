@@ -1,5 +1,5 @@
 -------------------------------------------------------------------------------
--- ShamyPower - The notice: who changed the player's totems, in a line that
+-- ShammyPower - The notice: who changed the player's totems, in a line that
 -- floats by the bar (or anywhere) and fades away. NoticeStyles.lua paints it.
 --
 -- A line per player who changes them. More changes by the same one while
@@ -107,7 +107,7 @@ function PlaceLines()
         if not line.moving then
             line:ClearAllPoints()
             if at then
-                line:SetPoint(at[1], ShamyPowerBar, at[2], at[3] * db.distance, at[4] * db.distance + offset)
+                line:SetPoint(at[1], ShammyPowerBar, at[2], at[3] * db.distance, at[4] * db.distance + offset)
             else
                 line:SetPoint("CENTER", UIParent, "CENTER", db.x, db.y + offset)
             end
@@ -205,7 +205,7 @@ end
 
 -- After a setting or the open page changes
 function ns.RefreshNotice()
-    if not ShamyPowerBar then return end
+    if not ShammyPowerBar then return end
     local sample = LineOf(SAMPLE)
     if ns.StylingNotice() and ns.P.notice.show then
         sample = OpenSample()

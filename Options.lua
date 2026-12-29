@@ -1,5 +1,5 @@
 -------------------------------------------------------------------------------
--- ShamyPower - The settings window (LibFlatyUI-1.0)
+-- ShammyPower - The settings window (LibFlatyUI-1.0)
 --
 --   Layout      : the bar's elements, size and place
 --   Visibility  : when the bar shows, its opacity
@@ -371,7 +371,7 @@ end
 
 local function BuildProfiles(container)
     local page = UI.Page(container, 2)
-    UI.ProfileCards(page, { store = ns.profiles, share = { tag = "SHAMYPOWER1", name = "ShamyPower" } })
+    UI.ProfileCards(page, { store = ns.profiles, share = { tag = "SHAMMYPOWER1", name = "ShammyPower" } })
     page:Layout()
 end
 
@@ -379,7 +379,7 @@ end
 -- Window
 -------------------------------------------------------------------------------
 function Build()
-    win = UI.Window({ name = "ShamyPowerWindow", title = "ShamyPower", version = ns.version,
+    win = UI.Window({ name = "ShammyPowerWindow", title = "ShammyPower", version = ns.version,
         width = 760, height = 580, navWidth = 120 })
     win:HookScript("OnShow", Apply)
     win:HookScript("OnHide", function()

@@ -2,7 +2,7 @@
 
 ## Alone, on a shaman
 
-- [ ] No error at login. `/shamy check`: messages registered, and the number
+- [ ] No error at login. `/shammy check`: messages registered, and the number
       of totems known per element is right.
 - [ ] Right click on a bar button opens the assignments. The wheel over the bar
       moves the camera, and changes no totem.
@@ -21,7 +21,7 @@
 
 ## Assignments window
 
-- [ ] `/shamy`: the rows come in, each column in its element's color, every
+- [ ] `/shammy`: the rows come in, each column in its element's color, every
       totem name fits. Drag it: `/reload` keeps the place.
 - [ ] Changing a totem lights up the cell. The list shows icon and name.
 - [ ] Settings > General > Assignments > Classic: the window changes at once.
@@ -36,7 +36,7 @@
 - [ ] Elements: untick, drag to reorder. Vertical. Size, spacing, Reset.
 - [ ] The assignments window has the same Unlock button, in both styles. With
       both windows open, a click on either changes the two, and so does
-      `/shamy lock` or another profile.
+      `/shammy lock` or another profile.
 - [ ] Moving: Unlock in the settings' title bar lights up and reads Lock. Drag
       the bar by a button; it follows the mouse, stays where it is let go (after
       `/reload` too), casts nothing, and the two place sliders follow. A plain click still casts. Locked it doesn't move.

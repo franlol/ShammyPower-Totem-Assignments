@@ -1,5 +1,5 @@
 -------------------------------------------------------------------------------
--- ShamyPower - The assignments window's classic style: a dark panel with the
+-- ShammyPower - The assignments window's classic style: a dark panel with the
 -- game's own border and buttons, and a compact table of icons. No animations.
 -- What a style has: see Board.lua.
 --
@@ -97,7 +97,7 @@ function style.CreateWindow(name, width)
     win:SetScript("OnDragStop", win.StopMovingOrSizing)
     table.insert(UISpecialFrames, name)
 
-    local title = UI.Text(win, "ShamyPower", "GameFontNormal")
+    local title = UI.Text(win, "ShammyPower", "GameFontNormal")
     title:SetPoint("TOP", 0, -10)
     local subtitle = UI.Text(win, "", "GameFontDisableSmall")
     subtitle:SetPoint("TOP", title, "BOTTOM", 0, -3)

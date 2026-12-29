@@ -1,5 +1,5 @@
 -------------------------------------------------------------------------------
--- ShamyPower - What the bar, the list and the assignments window share: the
+-- ShammyPower - What the bar, the list and the assignments window share: the
 -- elements' colors, the classic frame, a totem's icon and its tooltip
 --
 -- An icon, from back to front: background, icon, border, cooldown sweep (it
@@ -46,7 +46,7 @@ end
 function ns.LockText() return ns.P.bar.locked and L["Unlock"] or L["Lock"] end
 
 function ns.AddLockTip(button)
-    UI.Tip(button, L["Move the bar"], L["Unlocked, drag the bar by its buttons whenever you want, in combat too: there it moves when you let go. Also /shamy lock."])
+    UI.Tip(button, L["Move the bar"], L["Unlocked, drag the bar by its buttons whenever you want, in combat too: there it moves when you let go. Also /shammy lock."])
 end
 
 -- In a flat window's title bar, lit while unlocked

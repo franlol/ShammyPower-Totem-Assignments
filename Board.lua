@@ -1,5 +1,5 @@
 -------------------------------------------------------------------------------
--- ShamyPower - The assignments window: a row per shaman, a column per
+-- ShammyPower - The assignments window: a row per shaman, a column per
 -- element, and the actions on all of them (report, refresh, clear)
 --
 -- The window is as tall as the group needs, and scales down when that is
@@ -252,7 +252,7 @@ end
 local function Build()
     wipe(rows)
     style = ns.boardStyles[ns.db.boardStyle] or ns.boardStyles.modern
-    win = style.CreateWindow("ShamyPowerBoard", Width())
+    win = style.CreateWindow("ShammyPowerBoard", Width())
     for i, e in ipairs(ns.ELEMENTS) do style.CreateTitle(win, e, ColumnX(i)) end
     win.empty:SetText(L["No shamans in your group."])
     win.empty:SetPoint("TOP", 0, -style.top - style.titleHeight - 24)

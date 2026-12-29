@@ -1,5 +1,5 @@
 -------------------------------------------------------------------------------
--- ShamyPower - The notice's styles: what a line looks like
+-- ShammyPower - The notice's styles: what a line looks like
 --
 -- The line on the screen and the samples of the settings are the same view:
 --   ns.CreateNoticeView(parent)               -> view

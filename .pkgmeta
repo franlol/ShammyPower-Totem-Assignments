@@ -1,4 +1,4 @@
-package-as: ShamyPower
+package-as: ShammyPower
 
 externals:
   Libs/LibStub: https://repos.curseforge.com/wow/libstub/trunk
