@@ -46,7 +46,7 @@ local function StopDrag(line)
     for i, other in ipairs(lines) do
         if other == line then y = y + LineOffset(i, true) end
     end
-    db.place, db.x, db.y = "FREE", math.floor(x - cx + 0.5), math.floor(y - cy + 0.5)
+    db.place, db.x, db.y = "FREE", x - cx, y - cy   -- not rounded: it would move
     PlaceLines()
     UI.RefreshAll()
 end

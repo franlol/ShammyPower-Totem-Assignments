@@ -222,7 +222,7 @@ end
 local function SavePlace()
     local x, y = bar:GetCenter()
     local cx, cy = UIParent:GetCenter()
-    ns.P.bar.x, ns.P.bar.y = math.floor(x - cx + 0.5), math.floor(y - cy + 0.5)
+    ns.P.bar.x, ns.P.bar.y = x - cx, y - cy   -- not rounded: it would move
     if InCombatLockdown() then stale = true else PlaceBar() end
     if ns.WindowShown() then UI.RefreshAll() end
 end

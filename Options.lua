@@ -58,7 +58,7 @@ local function Swatch(card, label, where, key, default, opts)
     card:Add(UI.Swatch(card, label, function() return where()[key] end, Apply, opts))
 end
 
--- The offset from the screen's center, to the pixel
+-- The offset from the screen's center. A drag leaves fractions, shown rounded.
 local function PlaceSliders(card, where, opts)
     for _, axis in ipairs({
         { "x", L["Sideways"], UIParent:GetWidth(), L["From the center of the screen. Negative goes left."] },
@@ -66,7 +66,7 @@ local function PlaceSliders(card, where, opts)
     }) do
         local g, s = Field(where, axis[1])
         local half = math.floor(axis[3] / 2)
-        card:Add(UI.Slider(card, axis[2], -half, half, 1, g, s,
+        card:Add(UI.Slider(card, axis[2], -half, half, 1, function() return math.floor(g() + 0.5) end, s,
             { showIf = opts.showIf, enableIf = opts.enableIf, format = UI.px, tip = axis[4] }))
     end
 end
