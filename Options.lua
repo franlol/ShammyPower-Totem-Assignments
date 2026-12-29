@@ -183,7 +183,7 @@ local function BuildLook(container)
         { tip = L["Behind the icon: shows on buttons with no totem."] })
     g, s = Field(Bar, "greyMissing")
     card:Add(UI.Check(card, L["Grey while not placed"], g, s,
-        { tip = L["The icon loses its color until the assigned totem is on the ground."] }))
+        { tip = L["The icon loses its color while no totem of that element is on the ground."] }))
 
     card = page:Add(2, UI.Card(page.content, L["Border colors"]))
     for _, c in ipairs({
