@@ -296,13 +296,10 @@ local function SetUnlocked(on)
     end
 end
 
--- While the settings are open it always moves
-local function IsUnlocked() return not ns.P.bar.locked or ns.WindowShown() end
-
 function ns.ToggleLock()
     ns.P.bar.locked = not ns.P.bar.locked
     ns.UpdateBar()
-    ns.Print(ns.P.bar.locked and L["Bar locked."] or L["Bar unlocked: drag it by its buttons."])
+    if ns.WindowShown() then UI.RefreshAll() end
 end
 
 -------------------------------------------------------------------------------
@@ -460,7 +457,7 @@ function ns.UpdateBar()
     local db = ns.P.bar
     bar:SetSize(ns.BarSize())
     if not bar.moving then PlaceBar() end
-    SetUnlocked(IsUnlocked())
+    SetUnlocked(not db.locked)
     RegisterStateDriver(bar, "visibility", Visibility())
     PaintAlpha()
 
@@ -501,7 +498,7 @@ ns.OnLogin(function()
     ns.On("PLAYER_REGEN_DISABLED", function()
         inCombat = true
         StopMove()
-        SetUnlocked(IsUnlocked())
+        SetUnlocked(not ns.P.bar.locked)
         if not MayOpen() and ns.ListOwner() then ns.CloseList() end
         PaintAlpha()
         PaintAll()
@@ -510,7 +507,7 @@ ns.OnLogin(function()
         inCombat = false
         PaintAlpha()
         PaintAll()
-        SetUnlocked(IsUnlocked())
+        SetUnlocked(not ns.P.bar.locked)
         if stale then ns.UpdateBar() end
     end)
 end)

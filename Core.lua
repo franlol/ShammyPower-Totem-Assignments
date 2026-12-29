@@ -148,7 +148,10 @@ SlashCmdList.SHAMYPOWER = function(msg)
     msg = strtrim(msg or ""):lower()
     if msg == "check" then return ns.Check() end
     if msg == "config" then return ns.ToggleSettings() end
-    if msg == "lock" and ns.isShaman then return ns.ToggleLock() end
+    if msg == "lock" and ns.isShaman then
+        ns.ToggleLock()
+        return ns.Print(ns.P.bar.locked and L["Bar locked."] or L["Bar unlocked: drag it by its buttons."])
+    end
     ns.ToggleBoard()
 end
 

@@ -110,9 +110,6 @@ local function BuildLayout(container)
     card:Add(UI.Slider(card, L["Button size"], 16, 80, 1, g, s, { format = UI.px, tip = L["The side of each button."] }))
     g, s = Field(Bar, "gap")
     card:Add(UI.Slider(card, L["Spacing"], 0, 30, 1, g, s, { format = UI.px, tip = L["The space between the buttons."] }))
-    g, s = Field(Bar, "locked")
-    card:Add(UI.Check(card, L["Locked"], g, s,
-        { tip = L["Off: drag the bar by its buttons whenever you want, in combat too. In combat it moves when you let go. While this window is open it always moves. Also /shamy lock."] }))
     PlaceSliders(card, Bar, {})
     card:Add(UI.Buttons(card, {
         { L["Reset position"], function()
@@ -365,6 +362,17 @@ end
 -------------------------------------------------------------------------------
 -- Window
 -------------------------------------------------------------------------------
+-- Says what a click does, and is lit while the bar is unlocked
+local function AddLockButton()
+    local b = win:AddHeaderButton(L["Unlock"], ns.ToggleLock, function() return not ns.P.bar.locked end)
+    UI.Tip(b, L["Move the bar"], L["Unlocked, drag the bar by its buttons whenever you want, in combat too: there it moves when you let go. Also /shamy lock."])
+    local Light = b.Refresh
+    b.Refresh = function()
+        Light()
+        b.text:SetText(ns.P.bar.locked and L["Unlock"] or L["Lock"])
+    end
+end
+
 function Build()
     win = UI.Window({ name = "ShamyPowerWindow", title = "ShamyPower", version = ns.version,
         width = 760, height = 580, navWidth = 120 })
@@ -375,6 +383,7 @@ function Build()
     end)
     win:AddHeaderButton(L["Assignments"], ns.ToggleBoard)
     if ns.isShaman then
+        AddLockButton()
         win:AddSection(L["BAR"])
         win:AddNav("layout", L["Layout"], BuildLayout)
         win:AddNav("look", L["Look"], BuildLook)
