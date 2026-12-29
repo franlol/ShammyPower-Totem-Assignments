@@ -9,8 +9,9 @@
 --   Notice      : the text that says who changed the player's totems
 --   General     : minimap button, language
 --   Profiles    : the bar's settings, export / import
--- While the window is open the bar always shows; on its own pages, with a
--- sample time on the elements with no totem placed.
+-- Every setting is seen at once. On the pages that style the bar it always
+-- shows, with a sample time on the elements with no totem placed; on the rest,
+-- Visibility too, it shows or hides as set.
 -------------------------------------------------------------------------------
 
 local ADDON, ns = ...
@@ -26,7 +27,7 @@ local Build   -- builds the window (below)
 -------------------------------------------------------------------------------
 -- The bar's pages
 -------------------------------------------------------------------------------
-local BAR_PAGES = { layout = true, visibility = true, look = true, texts = true, controls = true, notice = true }
+local BAR_PAGES = { layout = true, look = true, texts = true, controls = true, notice = true }
 
 function ns.WindowShown() return win ~= nil and win:IsShown() end
 function ns.StylingNotice() return ns.WindowShown() and win.current == "notice" end
@@ -132,7 +133,7 @@ local function BuildVisibility(container)
     }, function(k) return ns.P.bar.showIn[k] end, function(k, v)
         ns.P.bar.showIn[k] = v
         ns.UpdateBar()
-    end, { columns = 3, tip = L["The bar hides everywhere else. While this window is open it always shows."] }))
+    end, { columns = 3, tip = L["The bar hides everywhere else. The settings pages that style it always show it."] }))
     g, s = Field(Bar, "combat")
     card:Add(UI.Segmented(card, L["Combat"],
         { { "always", L["Always"] }, { "in", L["In combat"] }, { "out", L["Out of combat"] } }, g, s,

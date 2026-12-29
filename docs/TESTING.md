@@ -50,7 +50,9 @@
 - [ ] Notice: a sample shows while its page is open and goes when it closes.
       Every setting changes it at once; each position; dragging the sample; Try
       it plays it, with the sound, and the sample comes back.
-- [ ] When it shows: with the window closed, each choice hides the bar.
+- [ ] Visibility: each choice shows or hides the bar at once, on that page. On
+      Layout, Look, Texts, Controls and Notice the bar always shows.
+- [ ] Buttons with no totem assigned: unticked, they go at once.
 - [ ] Corners cut the icon, the border and the sweep alike.
 - [ ] The time left shows over the border, also with a thick border and a big
       text; the sweep never darkens the border, square or round.

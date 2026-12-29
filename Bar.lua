@@ -362,10 +362,10 @@ end
 -- The bar
 -------------------------------------------------------------------------------
 -- Macro conditions, so the game shows and hides the bar in combat too. It
--- always shows while the window is open.
+-- always shows on the settings pages that style it.
 local function Visibility()
     local db = ns.P.bar
-    if ns.WindowShown() then return "show" end
+    if ns.StylingBar() then return "show" end
     local rule = ""
     if db.hideVehicle then rule = rule .. "[vehicleui][overridebar][possessbar] hide; " end
     if db.hideMounted then rule = rule .. "[mounted] hide; " end
@@ -423,7 +423,7 @@ function ns.UpdateBar()
         local offset = (i - 1) * (db.size + db.gap)
         b:ClearAllPoints()
         if db.vertical then b:SetPoint("TOP", 0, -offset) else b:SetPoint("LEFT", offset, 0) end
-        b:SetShown(b.spellID ~= nil or db.empty or ns.WindowShown())
+        b:SetShown(b.spellID ~= nil or db.empty)
         StyleButton(b)
         PaintState(b)
     end
