@@ -11,8 +11,9 @@ element, and drops their own from a small bar.
 - Report writes the assignments in the group's chat, Refresh asks every shaman
   again and Clear leaves everyone with none.
 - `/shamy config` (or right click on the minimap button) opens the settings.
-- In a group only the leader and assistants assign; a shaman can let everyone
-  assign theirs. Out of a group you assign your own.
+- Every shaman assigns their own totems. In a group, the leader and assistants
+  assign everyone's, and a shaman can let anyone assign theirs. A lock marks
+  the rows you can't change.
 - The bar has your assigned totems and casts them by click or key; right click
   opens the assignments, the only place where totems are chosen. With another totem on the ground the icon shows that one, in grey, and the one to
   place small in the corner; all of it can be changed. The border says if the totem is placed, another one is, or none is.

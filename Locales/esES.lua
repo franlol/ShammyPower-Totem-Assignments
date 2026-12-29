@@ -33,7 +33,7 @@ ns.translations.esES = {
     ["Not in a group: you assign your own totems"] = "Sin grupo: asignas tus propios tótems",
     ["Boss fight: assignments wait until it ends"] = "Pelea de jefe: las asignaciones esperan a que acabe",
     ["You assign the totems of the group"] = "Tú asignas los tótems del grupo",
-    ["Only the leader and assistants assign"] = "Solo asignan el líder y los ayudantes",
+    ["You assign your own; the leader and assistants, everyone's"] = "Tú asignas los tuyos; el líder y los ayudantes, los de todos",
     ["Settings"] = "Ajustes",
     ["Open the assignments"] = "Abrir las asignaciones",
     ["Report"] = "Informar",
@@ -49,7 +49,7 @@ ns.translations.esES = {
     ["Classic"] = "Clásico",
     ["Modern: the icon and name of each totem, in its element's color. Classic: a compact table of icons, with the game's own buttons."] = "Moderno: el icono y el nombre de cada tótem, con el color de su elemento. Clásico: una tabla compacta de iconos, con los botones del propio juego.",
     ["Anyone can assign my totems"] = "Cualquiera puede asignar mis tótems",
-    ["Off: in a group, only the leader and assistants."] = "Desactivado: en grupo, solo el líder y los ayudantes.",
+    ["Off: only you and, in a group, its leader and assistants."] = "Desactivado: solo tú y, en grupo, el líder y los ayudantes.",
 
     -- Layout
     ["BAR"] = "BARRA",

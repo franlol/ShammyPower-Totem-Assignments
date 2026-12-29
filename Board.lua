@@ -160,7 +160,7 @@ local function Rights()
     if not IsInGroup() then return L["Not in a group: you assign your own totems"] end
     if ns.InEncounter() then return L["Boss fight: assignments wait until it ends"] end
     if ns.IsLead(ns.myGUID) then return L["You assign the totems of the group"] end
-    return L["Only the leader and assistants assign"]
+    return L["You assign your own; the leader and assistants, everyone's"]
 end
 
 -- The place is kept from the top center, so the window grows downwards
@@ -238,7 +238,7 @@ local function CreateFooter()
     UI.Confirm(win.clear, L["Are you sure?"])
     if ns.isShaman then
         win.free = style.CreateCheck(win, L["Anyone can assign my totems"], ns.IsFree, ns.SetFree,
-            L["Off: in a group, only the leader and assistants."])
+            L["Off: only you and, in a group, its leader and assistants."])
         win.lock = style.CreateLock(win)
     end
 end

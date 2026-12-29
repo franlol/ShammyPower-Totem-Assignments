@@ -113,10 +113,11 @@ function ns.IsLead(guid)
     return IsInGroup() and unit ~= nil and (UnitIsGroupLeader(unit) or UnitIsGroupAssistant(unit))
 end
 
--- In a group only its leader and assistants assign, and everyone those who
--- let them; alone, the player their own
+-- Everyone their own; in a group its leader and assistants anyone's, and the
+-- rest those who let them
 function ns.MayAssign(author, guid)
-    if not IsInGroup() then return author == guid end
+    if author == guid then return true end
+    if not IsInGroup() then return false end
     local st = states[guid]
     if not (st and units[author] and units[guid]) then return false end
     return st.free or ns.IsLead(author)

@@ -130,6 +130,10 @@ function style.CreateRow(row, i)
     row.name = UI.Text(row, "", T.titleFont)
     row.name:SetTextColor(RAID_CLASS_COLORS.SHAMAN:GetRGB())
     row.note = UI.Text(row, "", T.labelFont, T.muted)
+    row.lock = row:CreateTexture(nil, "ARTWORK")
+    row.lock:SetAtlas("talents-lock-c60")
+    row.lock:SetSize(8, 11)
+    row.lock:SetPoint("RIGHT", row, "LEFT", MARGIN - 3, 0)
     row.group = UI.Text(row, "", T.labelFont, T.dim)
     -- the rows come in one after another
     row.enter = row:CreateAnimationGroup()
@@ -137,8 +141,12 @@ function style.CreateRow(row, i)
     AddAlpha(row.enter, 2, 0, 1, 0.22)
 end
 
+-- A row the player may not assign has a lock and is dimmer
 function style.PaintRow(row, s)
+    local locked = s.known ~= nil and not ns.CanAssign(s.guid)
+    row.lock:SetShown(locked)
     row.name:SetAlpha(s.known and 1 or 0.45)
+    for _, c in ipairs(row.cells) do c:SetAlpha(locked and 0.6 or 1) end
 end
 
 function style.EnterRow(row)
