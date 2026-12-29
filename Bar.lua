@@ -9,6 +9,7 @@
 -- The buttons are secure: what they cast, their size, place and keys change
 -- out of combat only. What changes in combat is applied after it; until then
 -- a small icon in the other corner shows the totem to come.
+-- Unlocked, the bar is dragged by its buttons: see "Moving".
 -------------------------------------------------------------------------------
 
 local _, ns = ...
@@ -147,9 +148,140 @@ local function ShowTooltip(b)
     GameTooltip:Show()
 end
 
+-------------------------------------------------------------------------------
+-- Moving
+--
+-- Out of combat the bar itself follows the mouse. In combat only the game's
+-- secure code can move it, and only on a click or a release: a see-through
+-- copy follows the mouse and the bar goes there when the button is let go,
+-- outside the bar's button it was pressed on (inside, it is a click).
+-- A click casts when the mouse button is released, and a drag is no click.
+-------------------------------------------------------------------------------
+-- Run by the game on a bar's button. grip: where in the bar it was pressed
+local PRESS = [[
+    local bar = self:GetParent()
+    gripX, gripY = nil, nil
+    if button ~= "LeftButton" or not bar:GetAttribute("unlocked") then return end
+    local x, y = bar:GetMousePosition()
+    if not x then return end
+    gripX, gripY = x * bar:GetWidth(), y * bar:GetHeight()
+    bar:CallMethod("OnPress", self:GetName())
+]]
+local RELEASE = [[
+    if button ~= "LeftButton" or not gripX then return end
+    if not self:IsUnderMouse() then
+        local bar = self:GetParent()
+        bar:ClearAllPoints()
+        bar:SetPoint("BOTTOMLEFT", "$cursor", -gripX, -gripY)
+        bar:CallMethod("OnLand")
+    end
+    gripX, gripY = nil, nil
+]]
+
+local ghost   -- the copy: { icons = { [element] = texture }, pressed, x, y }
+
+local function HideHelp()
+    GameTooltip:Hide()
+    ns.CloseList()
+    if arrow then arrow:Hide() end
+end
+
+local function SavePlace()
+    local x, y = bar:GetCenter()
+    local cx, cy = UIParent:GetCenter()
+    ns.P.bar.x, ns.P.bar.y = math.floor(x - cx + 0.5), math.floor(y - cy + 0.5)
+    ns.UpdateBar()
+    if ns.WindowShown() then UI.RefreshAll() end
+end
+
+local function StartDrag()
+    if InCombatLockdown() then return end
+    HideHelp()
+    bar.moving = true
+    bar:StartMoving()
+end
+
+local function StopDrag()
+    if not bar.moving then return end
+    bar.moving = false
+    bar:StopMovingOrSizing()
+    SavePlace()
+end
+
+local function Cursor()
+    local x, y = GetCursorPosition()
+    local scale = UIParent:GetEffectiveScale()
+    return x / scale, y / scale
+end
+
+local function FollowCursor()
+    if not IsMouseButtonDown("LeftButton") then return ghost:Hide() end
+    local shown = InCombatLockdown() and not ghost.pressed:IsMouseOver()
+    if shown and ghost:GetAlpha() == 0 then HideHelp() end
+    ghost:SetAlpha(shown and 0.6 or 0)
+    local x, y = Cursor()
+    ghost:ClearAllPoints()
+    ghost:SetPoint("BOTTOMLEFT", UIParent, "BOTTOMLEFT", x - ghost.x, y - ghost.y)
+end
+
+local function CreateGhost()
+    ghost = CreateFrame("Frame", nil, UIParent)
+    ghost:Hide()
+    ghost:SetFrameStrata("HIGH")
+    ghost.icons = {}
+    for _, e in ipairs(ns.ELEMENTS) do ghost.icons[e] = ns.CreateIcon(CreateFrame("Frame", nil, ghost)) end
+    ghost:SetScript("OnUpdate", FollowCursor)
+end
+
+local function OnPress(_, name)
+    if not ghost then CreateGhost() end
+    local x, y = Cursor()
+    ghost.pressed, ghost.x, ghost.y = _G[name], x - bar:GetLeft(), y - bar:GetBottom()
+    ghost:SetSize(bar:GetSize())
+    for e, p in pairs(ghost.icons) do
+        local b = buttons[e]
+        p.frame:SetShown(b:IsShown())
+        if b:IsShown() then
+            local size = b:GetWidth()
+            p.frame:SetSize(size, size)
+            p.frame:ClearAllPoints()
+            p.frame:SetPoint("BOTTOMLEFT", b:GetLeft() - bar:GetLeft(), b:GetBottom() - bar:GetBottom())
+            ns.StyleIcon(p, size)
+            ns.SetIcon(p, b.spellID)
+        end
+    end
+    ghost:SetAlpha(0)
+    ghost:Show()
+end
+
+-- Whether the buttons drag the bar. In combat the drag is the secure one.
+local function SetUnlocked(on)
+    bar:SetAttribute("unlocked", on)
+    for _, b in pairs(buttons) do
+        if on and not inCombat then b:RegisterForDrag("LeftButton") else b:RegisterForDrag() end
+    end
+end
+
+-- While the settings are open it always moves
+local function IsUnlocked() return not ns.P.bar.locked or ns.WindowShown() end
+
+function ns.ToggleLock()
+    ns.P.bar.locked = not ns.P.bar.locked
+    ns.UpdateBar()
+    ns.Print(ns.P.bar.locked and L["Bar locked."] or L["Bar unlocked: drag it by its buttons."])
+end
+
+-------------------------------------------------------------------------------
+-- A button
+-------------------------------------------------------------------------------
 local function CreateButton(e)
-    local b = CreateFrame("Button", "ShamyPowerButton" .. e, bar, "SecureActionButtonTemplate")
+    local b = CreateFrame("Button", "ShamyPowerButton" .. e, bar,
+        "SecureActionButtonTemplate, SecureHandlerMouseUpDownTemplate")
     b.element = e
+    b:SetAttribute("_onmousedown", PRESS)
+    b:SetAttribute("_onmouseup", RELEASE)
+    b:SetScript("OnDragStart", StartDrag)
+    b:SetScript("OnDragStop", StopDrag)
     b.parts = ns.CreateIcon(b)
     b.key = b.parts.front:CreateFontString(nil, "OVERLAY")
     local shine = b.parts.front:CreateTexture(nil, "OVERLAY")
@@ -287,8 +419,11 @@ function ns.UpdateBar()
     stale = false
     local db = ns.P.bar
     bar:SetSize(ns.BarSize())
-    bar:ClearAllPoints()
-    bar:SetPoint("CENTER", UIParent, "CENTER", db.x, db.y)
+    if not bar.moving then
+        bar:ClearAllPoints()
+        bar:SetPoint("CENTER", UIParent, "CENTER", db.x, db.y)
+    end
+    SetUnlocked(IsUnlocked())
     RegisterStateDriver(bar, "visibility", Visibility())
     PaintAlpha()
 
@@ -316,11 +451,16 @@ ns.OnLogin(function()
     inCombat = InCombatLockdown()
     timeFont = CreateFont("ShamyPowerTimeFont")
     bar = CreateFrame("Frame", "ShamyPowerBar", UIParent, "SecureHandlerStateTemplate")
+    bar:SetMovable(true)
+    bar:SetClampedToScreen(true)
+    bar.OnPress, bar.OnLand = OnPress, SavePlace
     for _, e in ipairs(ns.ELEMENTS) do buttons[e] = CreateButton(e) end
     ns.UpdateBar()
     ns.On("PLAYER_TOTEM_UPDATE", PaintAll)
     ns.On("PLAYER_REGEN_DISABLED", function()
         inCombat = true
+        StopDrag()
+        SetUnlocked(IsUnlocked())
         if not MayOpen() and ns.ListOwner() then ns.CloseList() end
         PaintAlpha()
         PaintAll()
@@ -329,6 +469,7 @@ ns.OnLogin(function()
         inCombat = false
         PaintAlpha()
         PaintAll()
+        SetUnlocked(IsUnlocked())
         if stale then ns.UpdateBar() end
     end)
 end)

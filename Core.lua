@@ -32,6 +32,7 @@ local ACCOUNT = { icon = {}, chars = {}, boardStyle = "modern" }
 ns.defaults = {
     bar = {
         x = 0, y = -180,                     -- offset from the screen center
+        locked = true,
         vertical = false,
         order = { 2, 1, 3, 4 },              -- elements, in the order shown
         elements = { true, true, true, true },
@@ -138,8 +139,8 @@ function ns.Refresh()
 end
 
 -------------------------------------------------------------------------------
--- /shamy: the assignments. "config": the settings. "check": a plain-words
--- self-check.
+-- /shamy: the assignments. "config": the settings. "lock": locks or unlocks
+-- the bar. "check": a plain-words self-check.
 -------------------------------------------------------------------------------
 SLASH_SHAMYPOWER1 = "/shamypower"
 SLASH_SHAMYPOWER2 = "/shamy"
@@ -147,6 +148,7 @@ SlashCmdList.SHAMYPOWER = function(msg)
     msg = strtrim(msg or ""):lower()
     if msg == "check" then return ns.Check() end
     if msg == "config" then return ns.ToggleSettings() end
+    if msg == "lock" and ns.isShaman then return ns.ToggleLock() end
     ns.ToggleBoard()
 end
 

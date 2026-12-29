@@ -57,33 +57,17 @@ local function Swatch(card, label, where, key, default, opts)
     card:Add(UI.Swatch(card, label, function() return where()[key] end, Apply, opts))
 end
 
-local mover, noticeMover
-
--- The Move buttons: a second click ends it
-local function MoveBar()
-    mover = mover or UI.Mover({
-        label = "ShamyPower",
-        get = function() return ns.P.bar.x, ns.P.bar.y end,
-        set = function(x, y)
-            ns.P.bar.x, ns.P.bar.y = x, y
-            ns.UpdateBar()
-        end,
-    })
-    local w, h = ns.BarSize()
-    mover:SetSize(math.max(w, 110), math.max(h, 44))
-    mover:SetShown(not mover:IsShown())
-end
-
-local function MoveNotice()
-    noticeMover = noticeMover or UI.Mover({
-        label = L["Notice"],
-        get = function() return ns.P.notice.x, ns.P.notice.y end,
-        set = function(x, y)
-            ns.P.notice.x, ns.P.notice.y = x, y
-            ns.RefreshNotice()
-        end,
-    })
-    noticeMover:SetShown(not noticeMover:IsShown())
+-- The offset from the screen's center, to the pixel
+local function PlaceSliders(card, where, opts)
+    for _, axis in ipairs({
+        { "x", L["Sideways"], UIParent:GetWidth(), L["From the center of the screen. Negative goes left."] },
+        { "y", L["Up or down"], UIParent:GetHeight(), L["From the center of the screen. Negative goes down."] },
+    }) do
+        local g, s = Field(where, axis[1])
+        local half = math.floor(axis[3] / 2)
+        card:Add(UI.Slider(card, axis[2], -half, half, 1, g, s,
+            { showIf = opts.showIf, enableIf = opts.enableIf, format = UI.px, tip = axis[4] }))
+    end
 end
 
 local ELEMENT_ROWS = {}   -- a row per element, kept: the list knows a row by its table
@@ -126,11 +110,15 @@ local function BuildLayout(container)
     card:Add(UI.Slider(card, L["Button size"], 16, 80, 1, g, s, { format = UI.px, tip = L["The side of each button."] }))
     g, s = Field(Bar, "gap")
     card:Add(UI.Slider(card, L["Spacing"], 0, 30, 1, g, s, { format = UI.px, tip = L["The space between the buttons."] }))
+    g, s = Field(Bar, "locked")
+    card:Add(UI.Check(card, L["Locked"], g, s,
+        { tip = L["Off: drag the bar by its buttons whenever you want, in combat too. In combat it moves when you let go. While this window is open it always moves. Also /shamy lock."] }))
+    PlaceSliders(card, Bar, {})
     card:Add(UI.Buttons(card, {
-        { L["Move"], MoveBar, "accent" },
-        { L["Reset"], function()
+        { L["Reset position"], function()
             ns.P.bar.x, ns.P.bar.y = ns.defaults.bar.x, ns.defaults.bar.y
             ns.UpdateBar()
+            UI.RefreshAll()
         end, "danger", confirm = true },
     }))
 
@@ -318,11 +306,11 @@ local function BuildNotice(container)
     g, s = Field(Notice, "place")
     card:Add(UI.Dropdown(card, L["Position"], { { "TOP", L["Above the bar"] }, { "BOTTOM", L["Below the bar"] },
         { "LEFT", L["Left of the bar"] }, { "RIGHT", L["Right of the bar"] }, { "FREE", L["Anywhere"] } }, g, s,
-        { enableIf = On, tip = L["Beside the bar it follows it. Anywhere: you place it on the screen."] }))
+        { enableIf = On, tip = L["Beside the bar it follows it. Drag the sample on the screen to put it anywhere."] }))
     g, s = Field(Notice, "distance")
     card:Add(UI.Slider(card, L["Distance"], 0, 200, 1, g, s,
         { showIf = ByBar, enableIf = On, format = UI.px, tip = L["The space between the bar and the text."] }))
-    card:Add(UI.Buttons(card, { { L["Move"], MoveNotice, "accent" } }, { showIf = Free, enableIf = On }))
+    PlaceSliders(card, Notice, { showIf = Free, enableIf = On })
 
     card = page:Add(2, UI.Card(page.content, L["Totems"]))
     g, s = Field(Notice, "icon")
@@ -382,8 +370,6 @@ function Build()
         width = 760, height = 580, navWidth = 120 })
     win:HookScript("OnShow", Apply)
     win:HookScript("OnHide", function()
-        if mover then mover:Hide() end
-        if noticeMover then noticeMover:Hide() end
         ns.CloseList()
         Apply()
     end)
@@ -409,7 +395,6 @@ UI.OnRefresh = function()
     local now = ns.WindowShown() and win.current or nil
     if now == page then return end
     page = now
-    if noticeMover then noticeMover:Hide() end
     Apply()
 end
 

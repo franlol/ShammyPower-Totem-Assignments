@@ -5,7 +5,8 @@
 -- A line per player who changes them. More changes by the same one while
 -- their line shows go on it, and a totem that ends as it was leaves it.
 -- It is no part of the secure bar, so it works in combat too.
--- While its settings page is open a sample line stays, to style it.
+-- While its settings page is open a sample line stays, to style it and to
+-- drag it anywhere.
 -------------------------------------------------------------------------------
 
 local _, ns = ...
@@ -33,9 +34,36 @@ local spare = {}   -- hidden, to use again
 -------------------------------------------------------------------------------
 -- A line
 -------------------------------------------------------------------------------
+local PlaceLines
+
+-- Dropped somewhere, the lines start from there. The sample can be below
+-- others, so what it is moved down by is taken out.
+local function StopDrag(line)
+    if not line.moving then return end
+    line.moving = false
+    line:StopMovingOrSizing()
+    local x, y = line:GetCenter()
+    local cx, cy = UIParent:GetCenter()
+    local db = ns.P.notice
+    for i, other in ipairs(lines) do
+        if other == line then y = y + (i - 1) * (line:GetHeight() + LINE_GAP) end
+    end
+    db.place, db.x, db.y = "FREE", math.floor(x - cx + 0.5), math.floor(y - cy + 0.5)
+    PlaceLines()
+    UI.RefreshAll()
+end
+
 local function CreateLine()
     local line = CreateFrame("Frame", nil, UIParent)
     line:SetFrameStrata("HIGH")
+    line:SetMovable(true)
+    line:SetClampedToScreen(true)
+    line:RegisterForDrag("LeftButton")
+    line:SetScript("OnDragStart", function()
+        line.moving = true
+        line:StartMoving()
+    end)
+    line:SetScript("OnDragStop", StopDrag)
     line.text = line:CreateFontString(nil, "OVERLAY")
     line.text:SetPoint("LEFT")
     line.text:SetWordWrap(false)
@@ -123,16 +151,18 @@ local function PaintLine(line)
     line:SetSize(width, math.max(db.icon, db.size))
 end
 
-local function PlaceLines()
+function PlaceLines()
     local db = ns.P.notice
     local at = PLACES[db.place]
     for i, line in ipairs(lines) do
         local offset = (i - 1) * (line:GetHeight() + LINE_GAP) * (at and at.stack or -1)
-        line:ClearAllPoints()
-        if at then
-            line:SetPoint(at[1], ShamyPowerBar, at[2], at[3] * db.distance, at[4] * db.distance + offset)
-        else
-            line:SetPoint("CENTER", UIParent, "CENTER", db.x, db.y + offset)
+        if not line.moving then
+            line:ClearAllPoints()
+            if at then
+                line:SetPoint(at[1], ShamyPowerBar, at[2], at[3] * db.distance, at[4] * db.distance + offset)
+            else
+                line:SetPoint("CENTER", UIParent, "CENTER", db.x, db.y + offset)
+            end
         end
     end
 end
@@ -160,6 +190,7 @@ local function OpenLine(author, name, class)
     line = table.remove(spare) or CreateLine()
     line.author, line.name, line.class = author, name, class
     line.changes, line.cleared = {}, false
+    line:EnableMouse(author == SAMPLE)
     lines[#lines + 1] = line
     line:Show()
     return line
@@ -168,6 +199,10 @@ end
 function ns.EndNotice(line)
     local _, i = LineOf(line.author)
     if not i then return end
+    if line.moving then
+        line.moving = false
+        line:StopMovingOrSizing()
+    end
     table.remove(lines, i)
     line.show:Stop()
     line:Hide()

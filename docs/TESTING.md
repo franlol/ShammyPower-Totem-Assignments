@@ -32,10 +32,16 @@
 
 ## Settings
 
-- [ ] Elements: untick, drag to reorder. Vertical. Size, spacing, Move, Reset.
-      A second click on Move ends it, here and on the Notice page.
+- [ ] Elements: untick, drag to reorder. Vertical. Size, spacing, Reset.
+- [ ] Moving: with the settings open, drag the bar by a button; it follows
+      the mouse, casts nothing, and the two place sliders follow. Closed and
+      Locked it doesn't move. Unlocked it does, and a plain click still casts.
+- [ ] Moving in combat, unlocked: press a button, drag off it: a copy follows
+      the mouse, and on release the bar is there, with no cast and no "action
+      blocked". After combat and `/reload` it is still there.
+- [ ] Entering combat in the middle of a drag gives no error.
 - [ ] Notice: a sample shows while its page is open and goes when it closes.
-      Every setting changes it at once; each position, Anywhere and Move; Try
+      Every setting changes it at once; each position; dragging the sample; Try
       it plays it, with the sound, and the sample comes back.
 - [ ] When it shows: with the window closed, each choice hides the bar.
 - [ ] Corners cut the icon, the border and the sweep alike.
