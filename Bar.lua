@@ -5,9 +5,9 @@
 -- with the wheel or the list. That changes only the button. Left click casts,
 -- on the release so that a press can become a drag. Its key casts too, through
 -- a button of its own that follows the game's option to cast on the press.
--- The icon is the totem on the ground, whichever it is; with none, the
--- button's. When it isn't the button's, that one shows small in the corner;
--- when it is but another is assigned, the assigned one does.
+-- The icon is the button's totem or, by a setting, the one on the ground. With
+-- another on the ground, the one of the two that isn't the icon shows small in
+-- the corner; else, the assigned one when the player has chosen another.
 -- The border compares what is placed with the assigned totem (with the
 -- chosen one when nothing is assigned).
 -- The buttons are secure: what they cast, their size, place and keys change
@@ -53,8 +53,8 @@ local function KnownTotem(e, placed)
     end
 end
 
--- The corners: the totem the button gets after combat, and the one to place
--- when the icon doesn't show it
+-- The corners: the totem the button gets after combat, and the one the icon
+-- doesn't show
 local function PaintCorners(b)
     local chosen, assigned = ns.Chosen(b.element), ns.Assigned(ns.myGUID, b.element)
     local waits = chosen ~= b.spellID
@@ -62,8 +62,10 @@ local function PaintCorners(b)
     b.next:SetTexture(waits and (chosen and C_Spell.GetSpellTexture(chosen)
         or "Interface\\RaidFrame\\ReadyCheck-NotReady") or nil)
     local other
-    if b.shownID ~= b.spellID then other = b.spellID
+    if b.placedID and b.placedID ~= b.spellID then
+        other = b.shownID == b.placedID and b.spellID or b.placedID
     elseif assigned ~= chosen then other = assigned end
+    if not ns.P.bar.corner then other = nil end
     b.other:SetShown(other ~= nil)
     b.other:SetTexture(other and C_Spell.GetSpellTexture(other) or nil)
 end
@@ -71,7 +73,8 @@ end
 local function PaintState(b)
     local db, p = ns.P.bar, b.parts
     local placed = ns.PlacedTotem(b.element)
-    b.shownID = placed and KnownTotem(b.element, placed) or b.spellID
+    b.placedID = placed and KnownTotem(b.element, placed)
+    b.shownID = db.shows == "placed" and b.placedID or b.spellID or b.placedID
     ns.SetIcon(p, b.shownID)
     PaintCorners(b)
     local wanted = ns.Assigned(ns.myGUID, b.element) or b.spellID
@@ -81,7 +84,7 @@ local function PaintState(b)
     elseif IsTotem(placed, wanted) then color = db.placed
     else color = db.other end
     p.border:SetVertexColor(ns.RGBA(color))
-    p.icon:SetDesaturated(db.greyMissing and not placed)
+    p.icon:SetDesaturated(not placed and db.greyMissing or color == db.other and db.greyOther)
 
     local duration = placed and GetTotemDuration(b.element)
     if duration then
@@ -158,8 +161,8 @@ local function ShowTooltip(b)
     if not ns.P.bar.tooltip then return end
     local chosen, assigned = ns.Chosen(b.element), ns.Assigned(ns.myGUID, b.element)
     ns.SetTotemTooltip(b, ns.myGUID, b.element, chosen)
-    if b.shownID and b.shownID ~= b.spellID then
-        GameTooltip:AddLine(L["On the ground: %s"]:format(C_Spell.GetSpellName(b.shownID)), 1, 0.8, 0.1)
+    if b.placedID and b.placedID ~= b.spellID then
+        GameTooltip:AddLine(L["On the ground: %s"]:format(C_Spell.GetSpellName(b.placedID)), 1, 0.8, 0.1)
     end
     if assigned and assigned ~= chosen then
         GameTooltip:AddLine(L["Assigned: %s"]:format(C_Spell.GetSpellName(assigned)), 1, 0.8, 0.1)

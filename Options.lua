@@ -182,8 +182,18 @@ local function BuildLook(container)
     Swatch(card, L["Background"], Bar, "background", ns.defaults.bar.background,
         { tip = L["Behind the icon: shows on buttons with no totem."] })
     g, s = Field(Bar, "greyMissing")
-    card:Add(UI.Check(card, L["Grey while not placed"], g, s,
+    card:Add(UI.Check(card, L["Grey with none placed"], g, s,
         { tip = L["The icon loses its color while no totem of that element is on the ground."] }))
+
+    card = page:Add(1, UI.Card(page.content, L["With another totem placed"]))
+    g, s = Field(Bar, "shows")
+    card:Add(UI.Segmented(card, L["The icon shows"], { { "placed", L["The placed one"] }, { "assigned", L["The assigned one"] } }, g, s,
+        { tip = L["When the totem on the ground isn't the assigned one. A click casts the assigned one either way."] }))
+    g, s = Field(Bar, "greyOther")
+    card:Add(UI.Check(card, L["In grey"], g, s, { tip = L["Off: the icon keeps its color."] }))
+    g, s = Field(Bar, "corner")
+    card:Add(UI.Check(card, L["The other one in the corner"], g, s,
+        { tip = L["Small, the totem the icon doesn't show. Also the assigned one while you have chosen another on the bar."] }))
 
     card = page:Add(2, UI.Card(page.content, L["Border colors"]))
     for _, c in ipairs({

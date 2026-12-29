@@ -10,8 +10,9 @@
 - [ ] Left click casts the totem on the release, never on the press, with the
       game's "cast on key down" on and off. The border turns green, the time runs.
 - [ ] Another totem of that element, from the spellbook: yellow, and the button
-      shows that totem in color, with the assigned one small in the corner. No
-      totem: red, and grey with "Grey while not placed".
+      shows that totem in grey, with the assigned one small in the corner. No
+      totem: red, and grey with "Grey with none placed". The three settings of
+      Look > With another totem placed change it at once.
 - [ ] The same in combat. No "action blocked" message.
 - [ ] With a totem assigned in `/shamy`, pick another on the bar: the table
       keeps the assignment, the assigned one shows in the button's right

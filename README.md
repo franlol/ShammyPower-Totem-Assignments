@@ -14,9 +14,9 @@ element, and drops their own from a small bar.
 - In a group only the leader and assistants assign; a shaman can let everyone
   assign theirs. Out of a group you assign your own.
 - The bar has your assigned totems and casts them by click or key. Choosing
-  another one there changes only your button, never the assignment. The icon is
-  the totem on the ground, with the one to place small in the corner when it is
-  another. The border says if the totem is placed, another one is, or none is.
+  another one there changes only your button, never the assignment. With
+  another totem on the ground the icon shows that one, in grey, and the one to
+  place small in the corner; all of it can be changed. The border says if the totem is placed, another one is, or none is.
   The time left shows on the icon.
 - When someone else changes your totems, a floating text by the bar says who,
   and from which totem to which. Its place, looks, time and sound are settings.

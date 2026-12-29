@@ -51,6 +51,9 @@ ns.defaults = {
         missing = { r = 0.9, g = 0.2, b = 0.2, a = 1 },
         unassigned = { r = 0.3, g = 0.3, b = 0.35, a = 1 },
         greyMissing = false,
+        -- with a totem on the ground that isn't the assigned one
+        shows = "placed",                    -- the icon: "placed" or "assigned"
+        greyOther = true, corner = true,     -- corner: the one the icon doesn't show
         sweep = true, sweepAlpha = 60, sweepFills = true,
 
         time = { show = true, font = "", outline = "OUTLINE", size = 14, clock = false,
