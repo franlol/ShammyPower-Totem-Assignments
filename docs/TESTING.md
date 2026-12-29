@@ -4,6 +4,8 @@
 
 - [ ] No error at login. `/shammy check`: messages registered, and the number
       of totems known per element is right.
+- [ ] In any group, even with players without the addon, `/shammy check` has no
+      line about a message from someone not in the group.
 - [ ] Right click on a bar button opens the assignments. The wheel over the bar
       moves the camera, and changes no totem.
 - [ ] Left click casts the totem on the release, never on the press, with the

@@ -164,6 +164,9 @@ function ns.Check()
         print("  " .. L["Last message sent: %s"]:format(ns.lastSend == 0 and L["ok"]
             or ("|cffff6666" .. L["blocked"] .. " (" .. tostring(ns.lastSend) .. ")|r")))
     end
+    if ns.unknownSender then
+        print("  " .. L["Message from someone not in the group: %s"]:format(ns.unknownSender))
+    end
     for _, s in ipairs(ns.Shamans()) do
         print("  " .. s.name .. (s.known and "" or ": " .. L["no addon"]))
         for _, e in ipairs(s.known and ns.ELEMENTS or {}) do

@@ -73,7 +73,14 @@ function ns.Shamans()
     return shamans
 end
 
-function ns.InGroupWithMe(guid) return units[guid] ~= nil end
+-- The guid of the group member a message's sender is: "Name Surname", with or
+-- without the realm. Those names are unique in the region.
+function ns.MemberNamed(sender)
+    local name = strsplit("-", sender)
+    for guid, unit in pairs(units) do
+        if NameUtil.GetFullNameWithoutRealm(UnitNameUnmodified(unit)) == name then return guid end
+    end
+end
 
 -- Name and class of someone in the group
 function ns.Member(guid)

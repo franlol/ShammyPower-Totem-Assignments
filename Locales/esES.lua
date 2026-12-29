@@ -225,6 +225,7 @@ ns.translations.esES = {
     ["Self-check"] = "Comprobación",
     ["Messages registered: %s"] = "Mensajes registrados: %s",
     ["Last message sent: %s"] = "Último mensaje enviado: %s",
+    ["Message from someone not in the group: %s"] = "Mensaje de alguien que no está en el grupo: %s",
     ["%d known"] = "conoce %d",
     ["Placed now, %s: %s"] = "Colocado ahora, %s: %s",
     ["yes"] = "sí",
