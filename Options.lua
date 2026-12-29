@@ -1,10 +1,11 @@
 -------------------------------------------------------------------------------
 -- ShamyPower - The settings window (LibFlatyUI-1.0)
 --
---   Layout      : the bar's elements, size, place, when it shows, its list
---   Look        : the bar's icons and colors
+--   Layout      : the bar's elements, size and place
+--   Visibility  : when the bar shows, its opacity
+--   Look        : the icons, and what a button looks like in each state
 --   Texts       : time left and key
---   Keys        : a key per element
+--   Controls    : a key per element, the tooltip, the totem list
 --   Notice      : the text that says who changed the player's totems
 --   General     : minimap button, language
 --   Profiles    : the bar's settings, export / import
@@ -25,7 +26,7 @@ local Build   -- builds the window (below)
 -------------------------------------------------------------------------------
 -- The bar's pages
 -------------------------------------------------------------------------------
-local BAR_PAGES = { notice = true, layout = true, look = true, texts = true, keys = true }
+local BAR_PAGES = { layout = true, visibility = true, look = true, texts = true, controls = true, notice = true }
 
 function ns.WindowShown() return win ~= nil and win:IsShown() end
 function ns.StylingNotice() return ns.WindowShown() and win.current == "notice" end
@@ -102,7 +103,7 @@ local function BuildLayout(container)
     card:Add(UI.Check(card, L["Buttons with no totem assigned"], g, s,
         { tip = L["Off: an element shows on the bar only once it has a totem."] }))
 
-    card = page:Add(1, UI.Card(page.content, L["Size and place"]))
+    card = page:Add(2, UI.Card(page.content, L["Buttons"]))
     g, s = Field(Bar, "vertical")
     card:Add(UI.Segmented(card, L["Direction"], { { false, L["Horizontal"] }, { true, L["Vertical"] } }, g, s,
         { tip = L["The buttons in a row or in a column."] }))
@@ -110,6 +111,8 @@ local function BuildLayout(container)
     card:Add(UI.Slider(card, L["Button size"], 16, 80, 1, g, s, { format = UI.px, tip = L["The side of each button."] }))
     g, s = Field(Bar, "gap")
     card:Add(UI.Slider(card, L["Spacing"], 0, 30, 1, g, s, { format = UI.px, tip = L["The space between the buttons."] }))
+
+    card = page:Add(2, UI.Card(page.content, L["Position"]))
     PlaceSliders(card, Bar, {})
     card:Add(UI.Buttons(card, {
         { L["Reset position"], function()
@@ -118,32 +121,14 @@ local function BuildLayout(container)
             UI.RefreshAll()
         end, "danger", confirm = true },
     }))
+    page:Layout()
+end
 
-    card = page:Add(2, UI.Card(page.content, L["Totem list"]))
-    g, s = Field(List, "open")
-    card:Add(UI.Segmented(card, L["Opens with"],
-        { { "arrow", L["Arrow"] }, { "hover", L["Mouse over"] }, { "right", L["Right click"] } }, g, s,
-        { tip = L["Arrow: a small arrow shows beside the button under the mouse. With the first two, right click opens the assignments."] }))
-    local function Vertical() return ns.P.bar.vertical end
-    local function Horizontal() return not ns.P.bar.vertical end
-    local sideTip = { tip = L["The side of the button where the list comes out."] }
-    g, s = Field(List, "sideH")
-    card:Add(UI.Segmented(card, L["Opens toward"], { { "UP", L["Up"] }, { "DOWN", L["Down"] } }, g, s,
-        { showIf = Horizontal, tip = sideTip.tip }))
-    g, s = Field(List, "sideV")
-    card:Add(UI.Segmented(card, L["Opens toward"], { { "LEFT", L["Left"] }, { "RIGHT", L["Right"] } }, g, s,
-        { showIf = Vertical, tip = sideTip.tip }))
-    g, s = Field(List, "size")
-    card:Add(UI.Slider(card, L["Icon size"], 16, 64, 1, g, s, { format = UI.px, tip = L["The side of each totem in the list."] }))
-    g, s = Field(List, "gap")
-    card:Add(UI.Slider(card, L["Spacing"], 0, 20, 1, g, s, { format = UI.px, tip = L["The space between the totems of the list."] }))
-    g, s = Field(List, "line")
-    card:Add(UI.Slider(card, L["Totems per line"], 1, 12, 1, g, s, { tip = L["After this many, the list goes on in another line."] }))
-    g, s = Field(List, "combat")
-    card:Add(UI.Check(card, L["Opens in combat"], g, s,
-        { tip = L["A totem picked in combat goes on the button when combat ends. Until then it shows in its corner."] }))
+local function BuildVisibility(container)
+    local page = UI.Page(container, 2)
+    local g, s
 
-    card = page:Add(2, UI.Card(page.content, L["When it shows"]))
+    local card = page:Add(1, UI.Card(page.content, L["When it shows"]))
     card:Add(UI.CheckGroup(card, L["In"], {
         { "raid", L["Raid"] }, { "party", L["Party"] }, { "alone", L["Alone"] },
     }, function(k) return ns.P.bar.showIn[k] end, function(k, v)
@@ -154,17 +139,18 @@ local function BuildLayout(container)
     card:Add(UI.Segmented(card, L["Combat"],
         { { "always", L["Always"] }, { "in", L["In combat"] }, { "out", L["Out of combat"] } }, g, s,
         { tip = L["In combat: hidden until a fight starts. Out of combat: hidden during it."] }))
+    card:Add(UI.Separator(card))
     g, s = Field(Bar, "hideMounted")
     card:Add(UI.Check(card, L["Hide when mounted"], g, s, { tip = L["The bar comes back when you dismount."] }))
     g, s = Field(Bar, "hideVehicle")
     card:Add(UI.Check(card, L["Hide in vehicles"], g, s,
         { tip = L["Also while you control another creature: your totems can't be cast then."] }))
+
+    card = page:Add(2, UI.Card(page.content, L["Opacity"]))
     g, s = Field(Bar, "alphaIn")
-    card:Add(UI.Slider(card, L["Opacity in combat"], 0, 100, 5, g, s, { format = Percent, tip = L["0% leaves the bar invisible but it still takes clicks."] }))
+    card:Add(UI.Slider(card, L["In combat"], 0, 100, 5, g, s, { format = Percent, tip = L["0% leaves the bar invisible but it still takes clicks."] }))
     g, s = Field(Bar, "alphaOut")
-    card:Add(UI.Slider(card, L["Opacity out of combat"], 0, 100, 5, g, s, { format = Percent, tip = L["0% leaves the bar invisible but it still takes clicks."] }))
-    g, s = Field(Bar, "tooltip")
-    card:Add(UI.Check(card, L["Tooltips"], g, s, { tip = L["The totem's description when the mouse is over its button."] }))
+    card:Add(UI.Slider(card, L["Out of combat"], 0, 100, 5, g, s, { format = Percent, tip = L["0% leaves the bar invisible but it still takes clicks."] }))
     page:Layout()
 end
 
@@ -179,33 +165,8 @@ local function BuildLook(container)
     card:Add(UI.Slider(card, L["Zoom"], 0, 30, 1, g, s, { format = Percent, tip = L["Cuts the edges of the picture. 8% removes the frame it comes with."] }))
     g, s = Field(Bar, "border")
     card:Add(UI.Slider(card, L["Border"], 0, 8, 1, g, s, { format = UI.px, tip = L["The colored line that says how the element is. 0 px removes it."] }))
-    Swatch(card, L["Background"], Bar, "background", ns.defaults.bar.background,
-        { tip = L["Behind the icon: shows on buttons with no totem."] })
-    g, s = Field(Bar, "greyMissing")
-    card:Add(UI.Check(card, L["Grey with none placed"], g, s,
-        { tip = L["The icon loses its color while no totem of that element is on the ground."] }))
 
-    card = page:Add(1, UI.Card(page.content, L["With another totem placed"]))
-    g, s = Field(Bar, "shows")
-    card:Add(UI.Segmented(card, L["The icon shows"], { { "placed", L["The placed one"] }, { "assigned", L["The assigned one"] } }, g, s,
-        { tip = L["When the totem on the ground isn't the assigned one. A click casts the assigned one either way."] }))
-    g, s = Field(Bar, "greyOther")
-    card:Add(UI.Check(card, L["In grey"], g, s, { tip = L["Off: the icon keeps its color."] }))
-    g, s = Field(Bar, "corner")
-    card:Add(UI.Check(card, L["The other one in the corner"], g, s,
-        { tip = L["Small, the totem the icon doesn't show. Also the assigned one while you have chosen another on the bar."] }))
-
-    card = page:Add(2, UI.Card(page.content, L["Border colors"]))
-    for _, c in ipairs({
-        { "placed", "Totem placed", "The assigned totem is on the ground." },
-        { "other", "Another totem", "You placed a different totem of that element." },
-        { "missing", "Nothing placed", "You have no totem of that element on the ground." },
-        { "unassigned", "No totem assigned", "The element has nothing assigned yet." },
-    }) do
-        Swatch(card, L[c[2]], Bar, c[1], ns.defaults.bar[c[1]], { tip = L[c[3]] })
-    end
-
-    card = page:Add(2, UI.Card(page.content, L["Clock sweep"]))
+    card = page:Add(1, UI.Card(page.content, L["Clock sweep"]))
     local function Sweep() return ns.P.bar.sweep end
     g, s = Field(Bar, "sweep")
     card:Add(UI.Check(card, L["Show"], g, s, { tip = L["A shade that turns over the icon as the totem's time runs."] }))
@@ -214,6 +175,32 @@ local function BuildLook(container)
     g, s = Field(Bar, "sweepFills")
     card:Add(UI.Segmented(card, L["The shade"], { { true, L["Grows"] }, { false, L["Shrinks"] } }, g, s,
         { enableIf = Sweep, tip = L["Grows: the icon starts clear and ends dark. Shrinks: the other way round."] }))
+
+    -- What the button looks like in each state of its element
+    card = page:Add(2, UI.Card(page.content, L["By state"]))
+    local function State(title, key, tip)
+        card:Add(UI.Heading(card, title))
+        Swatch(card, L["Border color"], Bar, key, ns.defaults.bar[key], { tip = tip })
+    end
+    State(L["Assigned totem placed"], "placed", L["The assigned totem is on the ground."])
+
+    State(L["Another totem placed"], "other", L["You placed a different totem of that element."])
+    g, s = Field(Bar, "shows")
+    card:Add(UI.Segmented(card, L["The icon shows"], { { "placed", L["The placed one"] }, { "assigned", L["The assigned one"] } }, g, s,
+        { tip = L["When the totem on the ground isn't the assigned one. A click casts the assigned one either way."] }))
+    g, s = Field(Bar, "greyOther")
+    card:Add(UI.Check(card, L["Icon in grey"], g, s, { tip = L["Off: the icon keeps its color."] }))
+    g, s = Field(Bar, "corner")
+    card:Add(UI.Check(card, L["The other one in the corner"], g, s,
+        { tip = L["Small, the totem the icon doesn't show. Also the assigned one while you have chosen another on the bar."] }))
+
+    State(L["Nothing placed"], "missing", L["You have no totem of that element on the ground."])
+    g, s = Field(Bar, "greyMissing")
+    card:Add(UI.Check(card, L["Icon in grey"], g, s, { tip = L["Off: the icon keeps its color."] }))
+
+    State(L["No totem assigned"], "unassigned", L["The element has nothing assigned yet."])
+    Swatch(card, L["Background"], Bar, "background", ns.defaults.bar.background,
+        { tip = L["Behind the icon: shows on buttons with no totem."] })
     page:Layout()
 end
 
@@ -245,7 +232,9 @@ local function TextCard(page, col, title, key, showTip, rows)
     local g, s = Field(Text, "show")
     card:Add(UI.Check(card, L["Show"], g, s, { tip = showTip }))
     if rows then rows(card, Text, On) end
+    card:Add(UI.Separator(card))
     FontRows(card, Text, ns.defaults.bar[key].color, On)
+    card:Add(UI.Separator(card))
     local points = {}
     for i, p in ipairs(POINTS) do points[i] = { p[1], L[p[2]] } end
     g, s = Field(Text, "point")
@@ -263,12 +252,14 @@ local function BuildTexts(container)
         card:Add(UI.Segmented(card, L["Minutes"], { { false, "4 m" }, { true, "3:45" } }, g, s,
             { enableIf = On, tip = L["How times over a minute are written."] }))
     end)
-    TextCard(page, 2, L["Key"], "key", L["The key that casts the totem, set on the Keys page."])
+    TextCard(page, 2, L["Key"], "key", L["The key that casts the totem, set on the Controls page."])
     page:Layout()
 end
 
-local function BuildKeys(container)
-    local page = UI.Page(container, 1)
+local function BuildControls(container)
+    local page = UI.Page(container, 2)
+    local g, s
+
     local card = page:Add(1, UI.Card(page.content, L["Keys"]))
     for _, e in ipairs(ns.ELEMENTS) do
         card:Add(UI.KeyBind(card, ns.ElementName(e), function() return ns.P.bar.keys[e] end, function(key)
@@ -280,6 +271,35 @@ local function BuildKeys(container)
             ns.UpdateBar()
         end, { tip = L["Casts the totem on this element's button. It replaces what the key does in the game."] }))
     end
+
+    card = page:Add(1, UI.Card(page.content, L["Mouse"]))
+    g, s = Field(Bar, "tooltip")
+    card:Add(UI.Check(card, L["Tooltips"], g, s, { tip = L["The totem's description when the mouse is over its button."] }))
+
+    card = page:Add(2, UI.Card(page.content, L["Totem list"]))
+    g, s = Field(List, "open")
+    card:Add(UI.Segmented(card, L["Opens with"],
+        { { "arrow", L["Arrow"] }, { "hover", L["Mouse over"] }, { "right", L["Right click"] } }, g, s,
+        { tip = L["Arrow: a small arrow shows beside the button under the mouse. With the first two, right click opens the assignments."] }))
+    local function Vertical() return ns.P.bar.vertical end
+    local function Horizontal() return not ns.P.bar.vertical end
+    local sideTip = L["The side of the button where the list comes out."]
+    g, s = Field(List, "sideH")
+    card:Add(UI.Segmented(card, L["Opens toward"], { { "UP", L["Up"] }, { "DOWN", L["Down"] } }, g, s,
+        { showIf = Horizontal, tip = sideTip }))
+    g, s = Field(List, "sideV")
+    card:Add(UI.Segmented(card, L["Opens toward"], { { "LEFT", L["Left"] }, { "RIGHT", L["Right"] } }, g, s,
+        { showIf = Vertical, tip = sideTip }))
+    g, s = Field(List, "combat")
+    card:Add(UI.Check(card, L["Opens in combat"], g, s,
+        { tip = L["A totem picked in combat goes on the button when combat ends. Until then it shows in its corner."] }))
+    card:Add(UI.Separator(card))
+    g, s = Field(List, "size")
+    card:Add(UI.Slider(card, L["Icon size"], 16, 64, 1, g, s, { format = UI.px, tip = L["The side of each totem in the list."] }))
+    g, s = Field(List, "gap")
+    card:Add(UI.Slider(card, L["Spacing"], 0, 20, 1, g, s, { format = UI.px, tip = L["The space between the totems of the list."] }))
+    g, s = Field(List, "line")
+    card:Add(UI.Slider(card, L["Totems per line"], 1, 12, 1, g, s, { tip = L["After this many, the list goes on in another line."] }))
     page:Layout()
 end
 
@@ -296,15 +316,17 @@ local function BuildNotice(container)
         { tip = L["Says who changed your totems, and from which to which. Your own changes don't show."] }))
     g, s = Field(Notice, "combat")
     card:Add(UI.Check(card, L["In combat"], g, s, { enableIf = On, tip = L["Off: changes made during a fight don't show."] }))
+    g, s = Field(Notice, "sound")
+    card:Add(UI.Dropdown(card, L["Sound"], { { "", L["None"] }, { "TELL_MESSAGE", L["Whisper"] },
+        { "MAP_PING", L["Map ping"] }, { "READY_CHECK", L["Ready check"] }, { "RAID_WARNING", L["Raid warning"] } }, g, s,
+        { enableIf = On, tip = L["Plays once per line."] }))
+    card:Add(UI.Separator(card))
     g, s = Field(Notice, "seconds")
     card:Add(UI.Slider(card, L["Stays for"], 1, 15, 1, g, s,
         { enableIf = On, format = function(v) return v .. " s" end, tip = L["Then it fades away. A new change by the same player starts it again."] }))
     g, s = Field(Notice, "drift")
     card:Add(UI.Check(card, L["Drifts as it fades"], g, s, { enableIf = On, tip = L["Off: it fades in its place."] }))
-    g, s = Field(Notice, "sound")
-    card:Add(UI.Dropdown(card, L["Sound"], { { "", L["None"] }, { "TELL_MESSAGE", L["Whisper"] },
-        { "MAP_PING", L["Map ping"] }, { "READY_CHECK", L["Ready check"] }, { "RAID_WARNING", L["Raid warning"] } }, g, s,
-        { enableIf = On, tip = L["Plays once per line."] }))
+    card:Add(UI.Separator(card))
     g, s = Field(Notice, "flash")
     card:Add(UI.Check(card, L["Light up the button"], g, s, { tip = L["The bar's button of the changed totem flashes twice, with or without the text."] }))
     card:Add(UI.Buttons(card, { { L["Try it"], ns.TryNotice, "accent" } }, { enableIf = On }))
@@ -326,9 +348,9 @@ local function BuildNotice(container)
     card:Add(UI.Check(card, L["Show the totem before"], g, s, { enableIf = On, tip = L["Off: only the new totem shows."] }))
 
     card = page:Add(2, UI.Card(page.content, L["Text"]))
+    FontRows(card, Notice, ns.defaults.notice.color, On)
     g, s = Field(Notice, "classColor")
     card:Add(UI.Check(card, L["Name in the class color"], g, s, { enableIf = On, tip = L["Off: the name has the color of the text."] }))
-    FontRows(card, Notice, ns.defaults.notice.color, On)
     page:Layout()
 end
 
@@ -385,9 +407,10 @@ function Build()
         ns.AddLockButton(win)
         win:AddSection(L["BAR"])
         win:AddNav("layout", L["Layout"], BuildLayout)
+        win:AddNav("visibility", L["Visibility"], BuildVisibility)
         win:AddNav("look", L["Look"], BuildLook)
         win:AddNav("texts", L["Texts"], BuildTexts)
-        win:AddNav("keys", L["Keys"], BuildKeys)
+        win:AddNav("controls", L["Controls"], BuildControls)
         win:AddNav("notice", L["Notice"], BuildNotice)
     end
     win:AddSection(L["SETTINGS"])

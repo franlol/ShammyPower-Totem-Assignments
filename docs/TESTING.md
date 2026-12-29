@@ -11,15 +11,15 @@
       game's "cast on key down" on and off. The border turns green, the time runs.
 - [ ] Another totem of that element, from the spellbook: yellow, and the button
       shows that totem in grey, with the assigned one small in the corner. No
-      totem: red, and grey with "Grey with none placed". The three settings of
-      Look > With another totem placed change it at once.
+      totem: red, and grey with Nothing placed > "Icon in grey". The three settings of
+      Look > By state > Another totem placed change it at once.
 - [ ] The same in combat. No "action blocked" message.
 - [ ] With a totem assigned in `/shamy`, pick another on the bar: the table
       keeps the assignment, the assigned one shows in the button's right
       corner, and placing yours gives a yellow border.
 - [ ] Picking the assigned one again, or a new assignment, clears the corner.
 - [ ] A pick in combat shows in the button's corner and applies after it.
-- [ ] A key set on the Keys page casts (on the press if the game's option
+- [ ] A key set on the Controls page casts (on the press if the game's option
       says so), and shows on the button.
 - [ ] `/reload` keeps assignments and settings. Language switch works.
 
